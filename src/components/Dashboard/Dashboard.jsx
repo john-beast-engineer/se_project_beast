@@ -157,8 +157,27 @@ function Dashboard({ isLoggedIn }) {
           ) : (
             <>
               <RatioChart
-                workoutCount={workoutCompletions.length}
-                wellnessCount={wellnessCompletions.length}
+                segments={[
+                  {
+                    id: "workout",
+                    label: "Workouts",
+                    value: workoutCompletions.length,
+                    color: "var(--chart-workout)",
+                  },
+                  {
+                    id: "wellness",
+                    label: "Wellness",
+                    value: wellnessCompletions.length,
+                    color: "var(--chart-wellness)",
+                  },
+                  {
+                    id: "habit",
+                    label: "Habits",
+                    value: habitCheckins.length,
+                    color: "var(--chart-habit)",
+                  },
+                ]}
+                emptyText="Complete a workout, a wellness activity or a habit and your balance shows up here."
               />
               <HabitRatio habits={habits} checkins={habitCheckins} />
             </>

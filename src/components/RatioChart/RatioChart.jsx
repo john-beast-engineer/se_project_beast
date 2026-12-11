@@ -1,14 +1,17 @@
 import { useState } from "react";
 import "./RatioChart.css";
 
-/* Two-segment donut showing the split between the body and mind
-   pillars. Hand-drawn in SVG rather than pulling in a chart library:
-   two arcs do not justify ~100kB on a phone.
+/* Donut showing how activity splits across the kinds passed in. Takes
+   an arbitrary list of segments rather than fixed pillars, so adding a
+   fourth kind later needs no change here.
 
-   The two hues were checked against the dark surface for lightness,
-   chroma, contrast and colour-blind separation (deuteranopia ΔE 17.7,
-   well clear of the 8 floor). Identity never rests on colour alone —
-   every segment is named with its own count in the legend. */
+   Hand-drawn in SVG rather than pulling in a chart library: a handful
+   of arcs does not justify ~100kB on a phone.
+
+   The hues come from --chart-* in variables.css and were validated as
+   a set against the dark surface — lightness, chroma, contrast and
+   colour-blind separation. Identity never rests on colour alone: every
+   segment is named with its own count in the legend. */
 
 const SIZE = 200;
 const RADIUS = 70;
@@ -16,48 +19,38 @@ const STROKE = 24;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 const GAP = 4; // arc length of the breathing room between segments
 
-function RatioChart({ workoutCount, wellnessCount }) {
+function RatioChart({ segments, emptyText }) {
   const [hovered, setHovered] = useState(null);
 
-  const total = workoutCount + wellnessCount;
-
-  const segments = [
-    {
-      id: "workout",
-      label: "Workouts",
-      value: workoutCount,
-      color: "var(--chart-workout)",
-    },
-    {
-      id: "wellness",
-      label: "Wellness",
-      value: wellnessCount,
-      color: "var(--chart-wellness)",
-    },
-  ];
+  const total = segments.reduce((sum, s) => sum + s.value, 0);
 
   if (total === 0) {
     return (
       <div className="ratio-chart ratio-chart_empty">
-        <p className="ratio-chart__empty-text">
-          Complete a workout or a wellness activity and your balance shows up
-          here.
-        </p>
+        <p className="ratio-chart__empty-text">{emptyText}</p>
       </div>
     );
   }
 
-  /* Each arc is shortened by one GAP so the two fills never touch,
-     then offset by everything drawn before it. */
-  let consumed = 0;
-  const arcs = segments.map((segment) => {
+  /* Each arc is shortened by one GAP so neighbouring fills never
+     touch, then offset by everything drawn before it. A segment worth
+     less than the gap would render backwards, so it is clamped at
+     zero and simply isn't drawn. */
+  const arcs = segments.map((segment, i) => {
     const fraction = segment.value / total;
-    const full = CIRCUMFERENCE * fraction;
-    const drawn = Math.max(full - GAP, 0);
-    const arc = { ...segment, drawn, offset: -consumed, fraction };
-    consumed += full;
-    return arc;
+    const precedingValue = segments
+      .slice(0, i)
+      .reduce((sum, s) => sum + s.value, 0);
+
+    return {
+      ...segment,
+      drawn: Math.max(CIRCUMFERENCE * fraction - GAP, 0),
+      offset: -CIRCUMFERENCE * (precedingValue / total),
+      fraction,
+    };
   });
+
+  const active = hovered ? arcs.find((a) => a.id === hovered) : null;
 
   return (
     <div className="ratio-chart">
@@ -66,7 +59,9 @@ function RatioChart({ workoutCount, wellnessCount }) {
           className="ratio-chart__svg"
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           role="img"
-          aria-label={`Activity balance: ${workoutCount} workouts, ${wellnessCount} wellness activities.`}
+          aria-label={`Activity balance: ${segments
+            .map((s) => `${s.value} ${s.label}`)
+            .join(", ")}.`}
         >
           <circle
             className="ratio-chart__track"
@@ -80,9 +75,7 @@ function RatioChart({ workoutCount, wellnessCount }) {
               <circle
                 key={arc.id}
                 className={`ratio-chart__arc ${
-                  hovered && hovered !== arc.id
-                    ? "ratio-chart__arc_dimmed"
-                    : ""
+                  hovered && hovered !== arc.id ? "ratio-chart__arc_dimmed" : ""
                 }`}
                 cx={SIZE / 2}
                 cy={SIZE / 2}
@@ -100,17 +93,12 @@ function RatioChart({ workoutCount, wellnessCount }) {
         </svg>
 
         <div className="ratio-chart__center" aria-hidden="true">
-          {hovered ? (
+          {active ? (
             <>
               <span className="ratio-chart__center-value">
-                {Math.round(
-                  arcs.find((a) => a.id === hovered).fraction * 100,
-                )}
-                %
+                {Math.round(active.fraction * 100)}%
               </span>
-              <span className="ratio-chart__center-label">
-                {arcs.find((a) => a.id === hovered).label}
-              </span>
+              <span className="ratio-chart__center-label">{active.label}</span>
             </>
           ) : (
             <>
