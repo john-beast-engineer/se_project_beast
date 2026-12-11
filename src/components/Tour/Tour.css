@@ -1,0 +1,142 @@
+.tour {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  /* The overlay itself catches nothing; only the card does. That keeps
+     the page underneath from being clickable mid-tour without needing
+     a separate blocking layer. */
+  pointer-events: none;
+}
+
+/* One element does all the dimming: transparent inside, and a spread
+   large enough to cover any viewport outside. */
+.tour__spotlight {
+  position: fixed;
+  border-radius: var(--radius-lg);
+  box-shadow:
+    0 0 0 9999px rgba(18, 18, 20, 0.82),
+    0 0 0 2px var(--color-accent);
+  transition:
+    top var(--transition-normal),
+    left var(--transition-normal),
+    width var(--transition-normal),
+    height var(--transition-normal);
+  pointer-events: none;
+}
+
+/* Fallback for a step whose target isn't rendered. */
+.tour__scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(18, 18, 20, 0.82);
+}
+
+.tour__card {
+  position: fixed;
+  width: 300px;
+  box-sizing: border-box;
+  padding: var(--spacing-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  pointer-events: auto;
+}
+
+.tour__card_centered {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* Arrow drawn as a rotated square so its two visible edges keep the
+   card's border — a CSS triangle can't carry one. */
+.tour__arrow {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  transform: rotate(45deg);
+}
+
+.tour__arrow_up {
+  top: -7px;
+  border-right: none;
+  border-bottom: none;
+}
+
+.tour__arrow_down {
+  bottom: -7px;
+  border-left: none;
+  border-top: none;
+}
+
+.tour__step-count {
+  margin: 0 0 6px;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.tour__title {
+  margin: 0 0 6px;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+}
+
+.tour__body {
+  margin: 0 0 var(--spacing-sm);
+  font-size: var(--font-size-small);
+  line-height: 1.55;
+  color: var(--color-text-muted);
+}
+
+.tour__actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tour__nav {
+  display: flex;
+  gap: 8px;
+}
+
+.tour__skip,
+.tour__back {
+  padding: 8px 12px;
+  background: none;
+  border: none;
+  color: var(--color-text-dim);
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.tour__skip:hover,
+.tour__back:hover {
+  color: var(--color-text);
+}
+
+.tour__next {
+  padding: 8px 18px;
+  background: var(--color-accent-fill);
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tour__next:hover {
+  background: var(--color-accent-fill-hover);
+}
+
+@media (max-width: 360px) {
+  .tour__card {
+    width: calc(100vw - 24px);
+  }
+}

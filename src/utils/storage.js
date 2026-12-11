@@ -105,11 +105,20 @@ export function deleteHabit(id) {
   }).then(checkResponse);
 }
 
+/* Both bounds are optional — called bare it returns every tick, which
+   is what the dashboard needs to total XP. Undefined must not reach
+   the query string: "from=undefined" would be compared as a literal
+   string against the dates and quietly return nothing. */
 export function getHabitCheckins(from, to) {
-  const params = new URLSearchParams({ from, to });
-  return fetch(`${BASE_URL}/habits/checkins/all?${params}`, {
-    headers: authHeaders(),
-  }).then(checkResponse);
+  const params = new URLSearchParams();
+  if (from) params.set("from", from);
+  if (to) params.set("to", to);
+  const query = params.toString();
+
+  return fetch(
+    `${BASE_URL}/habits/checkins/all${query ? `?${query}` : ""}`,
+    { headers: authHeaders() },
+  ).then(checkResponse);
 }
 
 /* Toggles in both directions — the server decides which way based on

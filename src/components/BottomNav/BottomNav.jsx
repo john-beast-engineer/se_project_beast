@@ -3,13 +3,13 @@ import "./BottomNav.css";
 
 function BottomNav() {
   return (
-    <nav className="bottom-nav">
+    <nav className="bottom-nav" data-tour="nav">
       <NavLink to="/" end className="bottom-nav__tab">
         <svg className="bottom-nav__icon" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="10" />
           <path d="M8 14l3-4 2 2.5L16 9" />
         </svg>
-        <span className="bottom-nav__label">Home</span>
+        <span className="bottom-nav__label">Dashboard</span>
       </NavLink>
 
       <NavLink to="/workout" className="bottom-nav__tab">

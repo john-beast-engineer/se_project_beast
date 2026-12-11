@@ -3,10 +3,14 @@ import { NavLink } from "react-router-dom";
 import XpBar from "../XpBar/XpBar.jsx";
 import RatioChart from "../RatioChart/RatioChart.jsx";
 import CompletionModal from "../CompletionModal/CompletionModal.jsx";
+import HabitRatio from "../HabitRatio/HabitRatio.jsx";
+import Tour from "../Tour/Tour.jsx";
 import {
   getWorkoutCompletions,
   deleteWorkoutCompletion,
   getWellnessCompletions,
+  getHabits,
+  getHabitCheckins,
 } from "../../utils/storage.js";
 import { wellnessActivities } from "../../utils/wellnessActivities.js";
 import { calculateXp, getProgress, formatDuration } from "../../utils/xp.js";
@@ -14,26 +18,86 @@ import { formatShortDate } from "../../utils/dates.js";
 import { BRAND } from "../../config/brand.js";
 import "./Dashboard.css";
 
+/* Per-browser, not per-account: the tour is about learning the screen,
+   and someone who has seen it on their phone has still not seen it on
+   a laptop where the layout is three columns instead of one. */
+const TOUR_SEEN_KEY = "beast.tourSeen";
+
 function Dashboard({ isLoggedIn }) {
   const [workoutCompletions, setWorkoutCompletions] = useState([]);
   const [wellnessCompletions, setWellnessCompletions] = useState([]);
+  const [habits, setHabits] = useState([]);
+  const [habitCheckins, setHabitCheckins] = useState([]);
   const [selectedCompletion, setSelectedCompletion] = useState(null);
+  const [isTourOpen, setIsTourOpen] = useState(false);
 
   useEffect(() => {
     if (!isLoggedIn) return;
 
-    getWorkoutCompletions().then(setWorkoutCompletions).catch(console.error);
+    getWorkoutCompletions()
+      .then((data) => {
+        setWorkoutCompletions(data);
+        /* Only once the real numbers are in — a tour that opens on an
+           empty dashboard would point at a 0/560 bar and the wrong
+           beast. */
+        if (!localStorage.getItem(TOUR_SEEN_KEY)) setIsTourOpen(true);
+      })
+      .catch(console.error);
 
     getWellnessCompletions().then(setWellnessCompletions).catch(console.error);
+
+    getHabits().then(setHabits).catch(console.error);
+
+    /* Every tick, not a window: the XP total needs all of them. */
+    getHabitCheckins().then(setHabitCheckins).catch(console.error);
   }, [isLoggedIn]);
 
   /* XP is counted off completion records, so repeating a workout earns
      it again — the old boolean could only ever be worth 50 once. */
-  const xp = calculateXp(workoutCompletions.length, wellnessCompletions.length);
+  const xp = calculateXp(
+    workoutCompletions.length,
+    wellnessCompletions.length,
+    habitCheckins.length,
+  );
   const progress = getProgress(xp);
 
   /* Removes the record of a run, not the workout itself. The workout
      lives in Saved and is untouched. */
+  const closeTour = () => {
+    localStorage.setItem(TOUR_SEEN_KEY, "1");
+    setIsTourOpen(false);
+  };
+
+  const tourSteps = [
+    {
+      target: "beast",
+      title: "This is you",
+      body: `${progress.level.name} — the first of four. Every workout, wellness session and habit you log moves you up.`,
+    },
+    {
+      target: "xp",
+      title: "Your climb",
+      body: progress.next
+        ? `${progress.max - progress.current} ${BRAND.pointsLabel} to ${progress.next.name}. A workout is worth 50, a wellness activity 20, a habit 1.`
+        : "You're at the top tier. The bar stays full.",
+    },
+    {
+      target: "pillars",
+      title: "Two pillars",
+      body: "Body and mind. Build a workout on one side, take a wellness session on the other. Both count toward the same climb.",
+    },
+    {
+      target: "balance",
+      title: "Where you stand",
+      body: "How your training splits between the two pillars, and whether your daily habits are holding up today, this week and this month.",
+    },
+    {
+      target: "nav",
+      title: "Everything lives down here",
+      body: "Workout, Wellness and Habits. Habits reset every day — tick them off as you go and they add up.",
+    },
+  ];
+
   const handleDeleteCompletion = (e, id) => {
     e.stopPropagation();
     if (!window.confirm("Remove this from your history?")) return;
@@ -46,7 +110,7 @@ function Dashboard({ isLoggedIn }) {
 
   return (
     <main className="dashboard">
-      <section className="dashboard__beast">
+      <section className="dashboard__beast" data-tour="beast">
         <img
           src={progress.level.image}
           alt={progress.level.name}
@@ -60,9 +124,11 @@ function Dashboard({ isLoggedIn }) {
           </p>
         )}
       </section>
-      <XpBar current={progress.current} max={progress.max} />
+      <div data-tour="xp">
+        <XpBar current={progress.current} max={progress.max} />
+      </div>
 
-      <nav className="dashboard__tiles">
+      <nav className="dashboard__tiles" data-tour="pillars">
         <NavLink
           to="/workout"
           className="dashboard__tile dashboard__tile_workout"
@@ -82,17 +148,20 @@ function Dashboard({ isLoggedIn }) {
           breakpoints: three columns on a desktop, two on a tablet, one
           on a phone, with no magic numbers to keep in sync. */}
       <div className="dashboard__split">
-        <section className="dashboard__panel">
+        <section className="dashboard__panel" data-tour="balance">
           <h2 className="dashboard__heading">Your balance</h2>
           {!isLoggedIn ? (
             <p className="dashboard__prompt">
               {BRAND.copy.loginToTrackWorkouts}
             </p>
           ) : (
-            <RatioChart
-              workoutCount={workoutCompletions.length}
-              wellnessCount={wellnessCompletions.length}
-            />
+            <>
+              <RatioChart
+                workoutCount={workoutCompletions.length}
+                wellnessCount={wellnessCompletions.length}
+              />
+              <HabitRatio habits={habits} checkins={habitCheckins} />
+            </>
           )}
         </section>
 
@@ -178,12 +247,24 @@ function Dashboard({ isLoggedIn }) {
         </section>
       </div>
 
+      {isLoggedIn && (
+        <button
+          className="dashboard__replay-tour"
+          type="button"
+          onClick={() => setIsTourOpen(true)}
+        >
+          Show me around
+        </button>
+      )}
+
       {selectedCompletion && (
         <CompletionModal
           completion={selectedCompletion}
           onClose={() => setSelectedCompletion(null)}
         />
       )}
+
+      {isTourOpen && <Tour steps={tourSteps} onFinish={closeTour} />}
     </main>
   );
 }

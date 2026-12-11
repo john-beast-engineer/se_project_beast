@@ -60,6 +60,33 @@ export function weekdayInitial(dateKey) {
     .charAt(0);
 }
 
+/* Every day key from the start of the period up to and including
+   today. The denominator for a ratio is days *elapsed*, not days in
+   the period — on a Monday "2 of 28" would read as failure when the
+   week has barely started. */
+export function periodDayKeys(period) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+  let start;
+  if (period === "week") {
+    start = new Date(today);
+    start.setDate(start.getDate() - start.getDay()); // back to Sunday
+  } else if (period === "month") {
+    start = new Date(today.getFullYear(), today.getMonth(), 1);
+  } else {
+    start = today;
+  }
+
+  const keys = [];
+  const cursor = new Date(start);
+  while (cursor <= today) {
+    keys.push(toDateKey(cursor));
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return keys;
+}
+
 /* Counts back from today while each day is present. Today missing is
    not a broken streak — the day isn't over — so the count starts at
    yesterday in that case and today simply hasn't been added yet. */
