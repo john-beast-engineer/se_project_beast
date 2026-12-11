@@ -28,10 +28,7 @@
   background: #050505;
   border: 1px solid var(--color-accent);
   border-radius: 999px;
-  box-shadow:
-    0 0 10px -1px var(--color-accent-glow),
-    0 0 28px -6px var(--color-accent-glow),
-    inset 0 0 14px -8px var(--color-accent);
+  box-shadow: var(--glow-accent-md);
   overflow: hidden;
 }
 
@@ -48,10 +45,7 @@
 @media (hover: hover) and (pointer: fine) {
   .dashboard__tile:hover {
     border-color: var(--color-secondary);
-    box-shadow:
-      0 0 14px 0 var(--color-accent-glow),
-      0 0 44px -4px var(--color-accent-glow),
-      inset 0 0 18px -6px var(--color-accent);
+    box-shadow: var(--glow-accent-lg);
   }
 }
 

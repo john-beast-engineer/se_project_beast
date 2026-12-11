@@ -11,7 +11,6 @@ import RegisterModal from "../RegisterModal/RegisterModal.jsx";
 import LoginModal from "../LoginModal/LoginModal.jsx";
 import BottomNav from "../BottomNav/BottomNav.jsx";
 import Habits from "../Habits/Habits.jsx";
-import SavedExercises from "../SavedExercises/SavedExercises.jsx";
 import Splash from "../Splash/Splash.jsx";
 import { CurrentUserContext } from "../../contexts/CurrentUserContext.js";
 import { DraftWorkoutProvider } from "../../contexts/DraftWorkoutProvider.jsx";
@@ -133,17 +132,6 @@ function App() {
                       workoutBeingEdited={workoutBeingEdited}
                       setWorkoutBeingEdited={setWorkoutBeingEdited}
                     />
-                  }
-                />
-                <Route
-                  path="exercises"
-                  element={
-                    <ProtectedRoute
-                      isLoggedIn={isLoggedIn}
-                      isAuthChecking={isAuthChecking}
-                    >
-                      <SavedExercises />
-                    </ProtectedRoute>
                   }
                 />
                 <Route

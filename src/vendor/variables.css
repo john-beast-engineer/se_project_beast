@@ -44,6 +44,22 @@
   /* ---- Status ---- */
   --color-danger: #ff6b6b;
 
+  /* ---- Accent glow ----
+     Two layers in each: a tight ring that reads as a lit edge, and a
+     wide soft bloom that reads as light spilling onto the page. One
+     layer alone looks like a plain border or a smudge. Shared so the
+     pills and the buttons can't drift apart. */
+  --glow-accent-sm:
+    0 0 6px -1px var(--color-accent-glow), 0 0 16px -6px var(--color-accent-glow),
+    inset 0 0 10px -8px var(--color-accent);
+  --glow-accent-md:
+    0 0 10px -1px var(--color-accent-glow),
+    0 0 28px -6px var(--color-accent-glow),
+    inset 0 0 14px -8px var(--color-accent);
+  --glow-accent-lg:
+    0 0 14px 0 var(--color-accent-glow), 0 0 44px -4px var(--color-accent-glow),
+    inset 0 0 18px -6px var(--color-accent);
+
   /* ---- Chart ----
      Categorical hues, one per activity kind, assigned in this fixed
      order and never cycled. Validated as a set against --color-surface

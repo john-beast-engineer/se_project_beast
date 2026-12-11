@@ -9,9 +9,6 @@ import {
   getCustomExercises,
   createCustomExercise,
   deleteCustomExercise,
-  getSavedExercises,
-  saveExercise,
-  unsaveExercise,
 } from "../../utils/storage.js";
 import CustomExerciseModal from "../CustomExerciseModal/CustomExerciseModal.jsx";
 import {
@@ -25,7 +22,6 @@ import "./Browse.css";
 function Browse({ isLoggedIn, workoutBeingEdited, setWorkoutBeingEdited }) {
   const navigate = useNavigate();
   const [exercises, setExercises] = useState([]);
-  const [savedIds, setSavedIds] = useState(new Set());
   const [selectedExercise, setSelectedExercise] = useState(null);
   const [isNamingOpen, setIsNamingOpen] = useState(false);
   const [pendingExercise, setPendingExercise] = useState(null);
@@ -55,12 +51,6 @@ function Browse({ isLoggedIn, workoutBeingEdited, setWorkoutBeingEdited }) {
     loadExercises();
   }, []);
 
-  useEffect(() => {
-    if (!isLoggedIn) return;
-    getSavedExercises()
-      .then((saved) => setSavedIds(new Set(saved.map((s) => s.exerciseId))))
-      .catch(console.error);
-  }, [isLoggedIn]);
 
   useEffect(() => {
     if (workoutBeingEdited) seedFromWorkout(workoutBeingEdited);
@@ -69,32 +59,6 @@ function Browse({ isLoggedIn, workoutBeingEdited, setWorkoutBeingEdited }) {
   const handleCardClick = (exercise) => setSelectedExercise(exercise);
   const handleCloseModal = () => setSelectedExercise(null);
 
-  /* Flips the star locally first — a star that waits on a cold server
-     feels broken — and puts it back if the request fails. */
-  const handleToggleSave = (exercise) => {
-    const wasSaved = savedIds.has(exercise.id);
-
-    setSavedIds((current) => {
-      const next = new Set(current);
-      if (wasSaved) next.delete(exercise.id);
-      else next.add(exercise.id);
-      return next;
-    });
-
-    const request = wasSaved
-      ? unsaveExercise(exercise.id)
-      : saveExercise(exercise);
-
-    request.catch((err) => {
-      console.error(err);
-      setSavedIds((current) => {
-        const next = new Set(current);
-        if (wasSaved) next.add(exercise.id);
-        else next.delete(exercise.id);
-        return next;
-      });
-    });
-  };
 
   const handleCreateExercise = (data) => {
     createCustomExercise(data)
@@ -140,26 +104,27 @@ function Browse({ isLoggedIn, workoutBeingEdited, setWorkoutBeingEdited }) {
 
   return (
     <main className="browse">
-      <h2>Browse workouts</h2>
+      <h2>Exercises</h2>
 
       {isLoggedIn && (
-        <button
-          className="browse__create-btn"
-          type="button"
-          onClick={() => setIsExerciseModalOpen(true)}
-        >
-          + Add Exercise
-        </button>
-      )}
-
-      {isLoggedIn && !isBuildMode && (
-        <button
-          className="browse__create-btn"
-          type="button"
-          onClick={() => setIsNamingOpen(true)}
-        >
-          + Create Workout
-        </button>
+        <div className="browse__actions">
+          <button
+            className="browse__create-btn"
+            type="button"
+            onClick={() => setIsExerciseModalOpen(true)}
+          >
+            + Add Exercise
+          </button>
+          {!isBuildMode && (
+            <button
+              className="browse__create-btn"
+              type="button"
+              onClick={() => setIsNamingOpen(true)}
+            >
+              + Create Workout
+            </button>
+          )}
+        </div>
       )}
 
       {draft && <DraftBar onSaved={handleSaved} />}
@@ -194,8 +159,6 @@ function Browse({ isLoggedIn, workoutBeingEdited, setWorkoutBeingEdited }) {
               onCardClick={handleCardClick}
               onCardAdd={handleStartAdd}
               onCardDelete={handleDeleteExercise}
-              onToggleSave={isLoggedIn ? handleToggleSave : undefined}
-              isSaved={savedIds.has(exercise.id)}
               isBuildMode={isBuildMode}
             />
           ))}
