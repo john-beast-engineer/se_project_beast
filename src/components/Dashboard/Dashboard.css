@@ -20,24 +20,48 @@
   overflow: hidden;
 }
 
+/* Tiles are drawn entirely in CSS — no photo assets, so nothing extra
+   to download on mobile and nothing to 404 at build time. Because we
+   control the background, the scrim is a vignette rather than a flat
+   wash: it frames the label without flattening the pattern. */
 .dashboard__tile::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--color-scrim);
-  transition: background var(--transition-fast);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(0, 0, 0, 0.1) 0%,
+    rgba(0, 0, 0, 0.6) 100%
+  );
+  transition: opacity var(--transition-fast);
 }
 
 .dashboard__tile:hover::before {
-  background: var(--color-scrim-soft);
+  opacity: 0.55;
 }
 
+/* Body pillar: hard diagonal slashes over an ember-dark field. */
 .dashboard__tile_workout {
-  background-image: url("../../assets/workout-bg.jpg");
+  background-color: #190a08;
+  background-image:
+    repeating-linear-gradient(
+      115deg,
+      transparent 0 17px,
+      rgba(192, 86, 74, 0.17) 17px 20px
+    ),
+    linear-gradient(135deg, #30110c 0%, #0a0504 72%);
 }
 
+/* Mind pillar: concentric rings expanding from center, like breath. */
 .dashboard__tile_wellness {
-  background-image: url("../../assets/wellness-bg.jpg");
+  background-color: #0a0a0d;
+  background-image:
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      transparent 0 24px,
+      rgba(217, 106, 94, 0.13) 24px 27px
+    ),
+    radial-gradient(circle at 50% 45%, #241519 0%, #070608 74%);
 }
 
 .dashboard__tile-label {
@@ -47,6 +71,7 @@
   font-weight: 900;
   letter-spacing: 2px;
   text-transform: uppercase;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
 }
 
 .dashboard__heading {
