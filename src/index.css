@@ -1,6 +1,8 @@
 @import "./vendor/normalize.css";
 @import "./vendor/variables.css";
 @import "./vendor/base.css";
+/* Last, so its hover and press rules win over component defaults. */
+@import "./vendor/interactions.css";
 
 body {
   padding-bottom: 80px;

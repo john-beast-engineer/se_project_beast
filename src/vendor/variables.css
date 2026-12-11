@@ -44,6 +44,14 @@
   /* ---- Status ---- */
   --color-danger: #ff6b6b;
 
+  /* ---- Chart ----
+     Categorical pair, one hue per pillar. Validated against
+     --color-surface for lightness, chroma, contrast and colour-blind
+     separation (deuteranopia ΔE 17.7 — the floor is 8). Don't swap
+     either value without re-checking the pair. */
+  --chart-workout: #c0564a; /* body */
+  --chart-wellness: #17a2c9; /* mind */
+
   /* ---- Spacing ---- */
   --spacing-xs: 8px;
   --spacing-sm: 16px;

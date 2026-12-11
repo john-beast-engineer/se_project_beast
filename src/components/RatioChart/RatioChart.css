@@ -1,0 +1,129 @@
+.ratio-chart {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.ratio-chart__plot {
+  position: relative;
+  width: 100%;
+  max-width: 220px;
+}
+
+.ratio-chart__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Start the first arc at twelve o'clock rather than three. */
+  transform: rotate(-90deg);
+}
+
+.ratio-chart__track {
+  fill: none;
+  stroke: var(--color-surface-raised);
+}
+
+.ratio-chart__arc {
+  fill: none;
+  cursor: pointer;
+  transition:
+    opacity var(--transition-fast),
+    stroke-width var(--transition-fast);
+}
+
+.ratio-chart__arc:hover {
+  stroke-width: 28;
+}
+
+.ratio-chart__arc_dimmed {
+  opacity: 0.35;
+}
+
+.ratio-chart__center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ratio-chart__center-value {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.ratio-chart__center-label {
+  margin-top: 4px;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.ratio-chart__legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ratio-chart__legend-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  cursor: default;
+  transition: background var(--transition-fast);
+}
+
+.ratio-chart__legend-item:hover {
+  background: var(--color-surface-raised);
+}
+
+.ratio-chart__swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.ratio-chart__legend-label {
+  flex: 1;
+  color: var(--color-text);
+  font-size: var(--font-size-small);
+}
+
+.ratio-chart__legend-value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.ratio-chart__legend-pct {
+  color: var(--color-text-dim);
+  font-size: var(--font-size-small);
+  font-weight: 400;
+}
+
+.ratio-chart_empty {
+  min-height: 200px;
+  justify-content: center;
+  padding: var(--spacing-md);
+}
+
+.ratio-chart__empty-text {
+  margin: 0;
+  text-align: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+}

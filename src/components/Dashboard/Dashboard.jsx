@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import XpBar from "../XpBar/XpBar.jsx";
+import RatioChart from "../RatioChart/RatioChart.jsx";
+import CompletionModal from "../CompletionModal/CompletionModal.jsx";
 import {
   getWorkoutCompletions,
   deleteWorkoutCompletion,
@@ -15,6 +17,7 @@ import "./Dashboard.css";
 function Dashboard({ isLoggedIn }) {
   const [workoutCompletions, setWorkoutCompletions] = useState([]);
   const [wellnessCompletions, setWellnessCompletions] = useState([]);
+  const [selectedCompletion, setSelectedCompletion] = useState(null);
 
   useEffect(() => {
     if (!isLoggedIn) return;
@@ -26,15 +29,13 @@ function Dashboard({ isLoggedIn }) {
 
   /* XP is counted off completion records, so repeating a workout earns
      it again — the old boolean could only ever be worth 50 once. */
-  const xp = calculateXp(
-    workoutCompletions.length,
-    wellnessCompletions.length,
-  );
+  const xp = calculateXp(workoutCompletions.length, wellnessCompletions.length);
   const progress = getProgress(xp);
 
   /* Removes the record of a run, not the workout itself. The workout
      lives in Saved and is untouched. */
-  const handleDeleteCompletion = (id) => {
+  const handleDeleteCompletion = (e, id) => {
+    e.stopPropagation();
     if (!window.confirm("Remove this from your history?")) return;
     deleteWorkoutCompletion(id)
       .then(() => {
@@ -76,51 +77,80 @@ function Dashboard({ isLoggedIn }) {
         </NavLink>
       </nav>
 
-      <section className="dashboard__completed">
-        <h2 className="dashboard__heading">
-          {BRAND.copy.completedWorkoutsHeading}
-        </h2>
-        {!isLoggedIn ? (
-          <p className="dashboard__prompt">
-            {BRAND.copy.loginToTrackWorkouts}
-          </p>
-        ) : workoutCompletions.length === 0 ? (
-          <p className="dashboard__prompt">{BRAND.copy.noWorkoutsYet}</p>
-        ) : (
-          <ul className="dashboard__list">
-            {workoutCompletions.map((completion) => (
-              <li key={completion._id} className="dashboard__history-item">
-                <span className="dashboard__history-name">
-                  {completion.workoutName}
-                </span>
-                <span className="dashboard__history-meta">
-                  {formatShortDate(completion.completedAt)}
-                  {completion.durationSeconds != null
-                    ? ` · ${formatDuration(completion.durationSeconds)}`
-                    : ""}
-                </span>
-                <button
-                  className="dashboard__history-delete"
-                  type="button"
-                  aria-label={`Remove ${completion.workoutName} from history`}
-                  onClick={() => handleDeleteCompletion(completion._id)}
-                >
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {/* Balance and history side by side on a wide screen, stacked on
+          a phone. */}
+      <div className="dashboard__split">
+        <section className="dashboard__panel">
+          <h2 className="dashboard__heading">Your balance</h2>
+          {!isLoggedIn ? (
+            <p className="dashboard__prompt">
+              {BRAND.copy.loginToTrackWorkouts}
+            </p>
+          ) : (
+            <RatioChart
+              workoutCount={workoutCompletions.length}
+              wellnessCount={wellnessCompletions.length}
+            />
+          )}
+        </section>
+
+        <section className="dashboard__panel">
+          <h2 className="dashboard__heading">
+            {BRAND.copy.completedWorkoutsHeading}
+          </h2>
+          {!isLoggedIn ? (
+            <p className="dashboard__prompt">
+              {BRAND.copy.loginToTrackWorkouts}
+            </p>
+          ) : workoutCompletions.length === 0 ? (
+            <p className="dashboard__prompt">{BRAND.copy.noWorkoutsYet}</p>
+          ) : (
+            <ul className="dashboard__list dashboard__list_scroll">
+              {workoutCompletions.map((completion) => (
+                <li key={completion._id}>
+                  <div
+                    className="dashboard__history-item"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => setSelectedCompletion(completion)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedCompletion(completion);
+                      }
+                    }}
+                  >
+                    <span className="dashboard__history-name">
+                      {completion.workoutName}
+                    </span>
+                    <span className="dashboard__history-meta">
+                      {formatShortDate(completion.completedAt)}
+                      {completion.durationSeconds != null
+                        ? ` · ${formatDuration(completion.durationSeconds)}`
+                        : ""}
+                    </span>
+                    <button
+                      className="dashboard__history-delete"
+                      type="button"
+                      aria-label={`Remove ${completion.workoutName} from history`}
+                      onClick={(e) => handleDeleteCompletion(e, completion._id)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
 
       <section className="dashboard__completed">
         <h2 className="dashboard__heading">
           {BRAND.copy.completedWellnessHeading}
         </h2>
         {!isLoggedIn ? (
-          <p className="dashboard__prompt">
-            {BRAND.copy.loginToTrackWellness}
-          </p>
+          <p className="dashboard__prompt">{BRAND.copy.loginToTrackWellness}</p>
         ) : wellnessCompletions.length === 0 ? (
           <p className="dashboard__prompt">{BRAND.copy.noWellnessYet}</p>
         ) : (
@@ -143,6 +173,13 @@ function Dashboard({ isLoggedIn }) {
           </ul>
         )}
       </section>
+
+      {selectedCompletion && (
+        <CompletionModal
+          completion={selectedCompletion}
+          onClose={() => setSelectedCompletion(null)}
+        />
+      )}
     </main>
   );
 }

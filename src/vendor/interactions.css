@@ -1,0 +1,127 @@
+/* ================================
+   INTERACTIONS — hover and press feedback
+   ================================
+
+   Two rules shape everything here:
+
+   1. Hover styles live inside @media (hover: hover). On a touch screen
+      :hover sticks after a tap and stays stuck until you tap something
+      else, so a card you tapped would sit lit up for minutes. Gating
+      hover on a real pointer keeps that off phones entirely.
+
+   2. Press feedback is :active, which works on both. Touch gets its
+      confirmation from the press rather than from a hover it can't do.
+
+   Everything is transform and opacity only — those are composited, so
+   they stay smooth on a mid-range phone where animating width or
+   box-shadow would not. */
+
+/* ---- Press: the tap bump ---------------------------------------- */
+
+.dashboard__tile,
+.workout-card,
+.card,
+.wellness-card,
+.dashboard__history-item,
+.ratio-chart__legend-item,
+button,
+.bottom-nav__tab {
+  transition:
+    transform var(--transition-fast),
+    opacity var(--transition-fast),
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+  /* Stops iOS painting its own grey flash over ours. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.dashboard__tile:active,
+.workout-card:active,
+.card:active,
+.wellness-card:active,
+.dashboard__history-item:active,
+.ratio-chart__legend-item:active {
+  transform: scale(1.03);
+}
+
+/* Buttons take a smaller bump — they're small enough that 3% reads as
+   a jolt rather than a press. */
+button:active,
+.bottom-nav__tab:active {
+  transform: scale(1.06);
+}
+
+/* ---- Hover: pointer devices only --------------------------------- */
+
+@media (hover: hover) and (pointer: fine) {
+  .workout-card:hover,
+  .card:hover,
+  .wellness-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-accent-sm);
+  }
+
+  .dashboard__tile:hover {
+    /* The tile already brightens via its ::before vignette; a small
+       lift separates it from the one below. */
+    transform: translateY(-2px);
+  }
+
+  button:hover {
+    filter: brightness(1.12);
+  }
+
+  .bottom-nav__tab:hover {
+    color: var(--color-secondary);
+  }
+
+  /* Media inside a card grows a little past its frame on hover, which
+     reads as depth without moving the layout. */
+  .card:hover .card__image,
+  .workout-card:hover .workout-card__image {
+    transform: scale(1.04);
+  }
+
+  .card__image,
+  .workout-card__image {
+    transition: transform var(--transition-normal);
+  }
+}
+
+/* ---- Keyboard ---------------------------------------------------- */
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* ---- Reduced motion ---------------------------------------------- */
+
+/* Anyone who has asked their OS for less movement gets the colour and
+   shadow changes but none of the transforms. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  .dashboard__tile:active,
+  .workout-card:active,
+  .card:active,
+  .wellness-card:active,
+  .dashboard__history-item:active,
+  .ratio-chart__legend-item:active,
+  button:active,
+  .bottom-nav__tab:active,
+  .workout-card:hover,
+  .card:hover,
+  .wellness-card:hover,
+  .dashboard__tile:hover {
+    transform: none;
+  }
+}
