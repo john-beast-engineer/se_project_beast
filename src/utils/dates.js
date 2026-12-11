@@ -26,3 +26,55 @@ export function formatShortDate(dateish) {
   const d = new Date(dateish);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString();
 }
+
+/* ---- Habit day keys ----
+   Built from the local calendar fields, never toISOString(): that
+   converts to UTC first, so anyone west of Greenwich would see their
+   evening logged as tomorrow. A habit day ends at the user's
+   midnight. */
+
+/** "YYYY-MM-DD" for a date in the user's own timezone. */
+export function toDateKey(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/** The last n day keys, oldest first and ending today. */
+export function lastNDayKeys(n) {
+  const keys = [];
+  for (let i = n - 1; i >= 0; i -= 1) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    keys.push(toDateKey(d));
+  }
+  return keys;
+}
+
+/** One-letter weekday for a day key, for the strip header. */
+export function weekdayInitial(dateKey) {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  return new Date(y, m - 1, d)
+    .toLocaleDateString(undefined, { weekday: "narrow" })
+    .charAt(0);
+}
+
+/* Counts back from today while each day is present. Today missing is
+   not a broken streak — the day isn't over — so the count starts at
+   yesterday in that case and today simply hasn't been added yet. */
+export function streakFrom(checkedKeys) {
+  const set = new Set(checkedKeys);
+  const cursor = new Date();
+
+  if (!set.has(toDateKey(cursor))) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  let streak = 0;
+  while (set.has(toDateKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}

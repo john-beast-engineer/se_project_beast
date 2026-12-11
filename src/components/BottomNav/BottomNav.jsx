@@ -27,6 +27,14 @@ function BottomNav() {
         </svg>
         <span className="bottom-nav__label">Wellness</span>
       </NavLink>
+
+      <NavLink to="/habits" className="bottom-nav__tab">
+        <svg className="bottom-nav__icon" viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M7.8 12.3l2.8 2.8 5.6-5.6" />
+        </svg>
+        <span className="bottom-nav__label">Habits</span>
+      </NavLink>
     </nav>
   );
 }

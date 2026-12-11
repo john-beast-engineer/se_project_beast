@@ -82,6 +82,46 @@ export function getWellnessCompletions() {
   }).then(checkResponse);
 }
 
+/* ---- Habits ---- */
+
+export function getHabits() {
+  return fetch(`${BASE_URL}/habits`, {
+    headers: authHeaders(),
+  }).then(checkResponse);
+}
+
+export function createHabit({ name, icon }) {
+  return fetch(`${BASE_URL}/habits`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ name, icon }),
+  }).then(checkResponse);
+}
+
+export function deleteHabit(id) {
+  return fetch(`${BASE_URL}/habits/${id}`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  }).then(checkResponse);
+}
+
+export function getHabitCheckins(from, to) {
+  const params = new URLSearchParams({ from, to });
+  return fetch(`${BASE_URL}/habits/checkins/all?${params}`, {
+    headers: authHeaders(),
+  }).then(checkResponse);
+}
+
+/* Toggles in both directions — the server decides which way based on
+   whether the tick already exists. */
+export function toggleHabitCheckin(habitId, date) {
+  return fetch(`${BASE_URL}/habits/checkins/toggle`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ habitId, date }),
+  }).then(checkResponse);
+}
+
 export function getCustomExercises() {
   return fetch(`${BASE_URL}/custom-exercises`, {
     headers: authHeaders(),

@@ -10,6 +10,7 @@ import WellnessBrowse from "../WellnessBrowse/WellnessBrowse.jsx";
 import RegisterModal from "../RegisterModal/RegisterModal.jsx";
 import LoginModal from "../LoginModal/LoginModal.jsx";
 import BottomNav from "../BottomNav/BottomNav.jsx";
+import Habits from "../Habits/Habits.jsx";
 import Splash from "../Splash/Splash.jsx";
 import { CurrentUserContext } from "../../contexts/CurrentUserContext.js";
 import ProtectedRoute from "../ProtectedRoute/ProtectedRoute.jsx";
@@ -147,6 +148,18 @@ function App() {
               <Route path="/wellness" element={<WellnessSection />}>
                 <Route index element={<WellnessBrowse />} />
               </Route>
+
+              <Route
+                path="/habits"
+                element={
+                  <ProtectedRoute
+                    isLoggedIn={isLoggedIn}
+                    isAuthChecking={isAuthChecking}
+                  >
+                    <Habits />
+                  </ProtectedRoute>
+                }
+              />
             </Routes>
 
             <BottomNav />

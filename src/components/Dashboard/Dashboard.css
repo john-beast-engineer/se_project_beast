@@ -2,76 +2,64 @@
   padding-bottom: 40px;
 }
 
+/* Capped and centred: stretched edge to edge on a desktop they read as
+   two bars, not two pills. */
 .dashboard__tiles {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  max-width: 560px;
+  margin: 0 auto;
 }
 
+/* Black pills with a red edge-glow. The glow is two layers: a tight
+   ring that reads as a lit edge, and a wide soft bloom underneath that
+   reads as light spilling onto the page. One layer alone looks like a
+   plain border or a smudge. */
 .dashboard__tile {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 180px;
+  min-height: 72px;
+  padding: var(--spacing-sm);
   text-decoration: none;
-  background-size: cover;
-  background-position: center;
+  background: #050505;
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  box-shadow:
+    0 0 10px -1px var(--color-accent-glow),
+    0 0 28px -6px var(--color-accent-glow),
+    inset 0 0 14px -8px var(--color-accent);
   overflow: hidden;
-}
-
-/* Tiles are drawn entirely in CSS — no photo assets, so nothing extra
-   to download on mobile and nothing to 404 at build time. Because we
-   control the background, the scrim is a vignette rather than a flat
-   wash: it frames the label without flattening the pattern. */
-.dashboard__tile::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse at 50% 50%,
-    rgba(0, 0, 0, 0.1) 0%,
-    rgba(0, 0, 0, 0.6) 100%
-  );
-  transition: opacity var(--transition-fast);
-}
-
-.dashboard__tile:hover::before {
-  opacity: 0.55;
-}
-
-/* Body pillar: hard diagonal slashes over an ember-dark field. */
-.dashboard__tile_workout {
-  background-color: #190a08;
-  background-image:
-    repeating-linear-gradient(
-      115deg,
-      transparent 0 17px,
-      rgba(192, 86, 74, 0.17) 17px 20px
-    ),
-    linear-gradient(135deg, #30110c 0%, #0a0504 72%);
-}
-
-/* Mind pillar: concentric rings expanding from center, like breath. */
-.dashboard__tile_wellness {
-  background-color: #0a0a0d;
-  background-image:
-    repeating-radial-gradient(
-      circle at 50% 50%,
-      transparent 0 24px,
-      rgba(217, 106, 94, 0.13) 24px 27px
-    ),
-    radial-gradient(circle at 50% 45%, #241519 0%, #070608 74%);
 }
 
 .dashboard__tile-label {
   position: relative;
   color: var(--color-text);
-  font-size: 32px;
+  font-size: var(--font-size-large);
   font-weight: 900;
   letter-spacing: 2px;
   text-transform: uppercase;
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+  text-shadow: 0 0 14px var(--color-accent-glow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dashboard__tile:hover {
+    border-color: var(--color-secondary);
+    box-shadow:
+      0 0 14px 0 var(--color-accent-glow),
+      0 0 44px -4px var(--color-accent-glow),
+      inset 0 0 18px -6px var(--color-accent);
+  }
+}
+
+@media (max-width: 420px) {
+  .dashboard__tile-label {
+    font-size: var(--font-size-base);
+    letter-spacing: 1px;
+  }
 }
 
 .dashboard__heading {
@@ -104,19 +92,16 @@
 /* Balance and history sit side by side where there's room, and stack
    on a phone. The breakpoint is where two columns stop being legible
    rather than a device width. */
+/* auto-fit reflows by available width: three panels on a desktop, two
+   on a tablet, one on a phone. No breakpoints to keep in sync with the
+   panel count — adding a fourth panel later needs no CSS change. */
 .dashboard__split {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: var(--spacing-sm);
   align-items: start;
   padding: 0 var(--spacing-md);
   margin-top: var(--spacing-sm);
-}
-
-@media (max-width: 760px) {
-  .dashboard__split {
-    grid-template-columns: 1fr;
-  }
 }
 
 .dashboard__panel {
@@ -142,11 +127,34 @@
   padding: 0;
 }
 
-/* Caps the history at roughly five rows so the chart beside it stays
-   on screen; the rest scrolls. */
+/* Caps each history at roughly five rows so all three panels stay on
+   screen together; the rest scrolls inside its own panel. */
 .dashboard__list_scroll {
   max-height: 320px;
   overflow-y: auto;
+  /* A thin, dim scrollbar — the default light one is loud on black. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border-strong) transparent;
+}
+
+.dashboard__list_scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dashboard__list_scroll::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 3px;
+}
+
+.dashboard__list_scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Wellness rows live in a panel now, so they take the panel's inner
+   surface the way workout rows do. */
+.dashboard__panel .dashboard__wellness-item {
+  padding: 14px 16px;
+  background: var(--color-surface-raised);
 }
 
 /* Workout history rows match the wellness rows — both are the same

@@ -77,8 +77,10 @@ function Dashboard({ isLoggedIn }) {
         </NavLink>
       </nav>
 
-      {/* Balance and history side by side on a wide screen, stacked on
-          a phone. */}
+      {/* Balance, workout history and wellness history share one row.
+          The grid reflows by available width rather than at named
+          breakpoints: three columns on a desktop, two on a tablet, one
+          on a phone, with no magic numbers to keep in sync. */}
       <div className="dashboard__split">
         <section className="dashboard__panel">
           <h2 className="dashboard__heading">Your balance</h2>
@@ -143,36 +145,38 @@ function Dashboard({ isLoggedIn }) {
             </ul>
           )}
         </section>
-      </div>
 
-      <section className="dashboard__completed">
-        <h2 className="dashboard__heading">
-          {BRAND.copy.completedWellnessHeading}
-        </h2>
-        {!isLoggedIn ? (
-          <p className="dashboard__prompt">{BRAND.copy.loginToTrackWellness}</p>
-        ) : wellnessCompletions.length === 0 ? (
-          <p className="dashboard__prompt">{BRAND.copy.noWellnessYet}</p>
-        ) : (
-          <ul className="dashboard__list">
-            {wellnessCompletions.map((completion) => {
-              const activity = wellnessActivities.find(
-                (a) => a.id === completion.activityId,
-              );
-              return (
-                <li key={completion._id} className="dashboard__wellness-item">
-                  <span className="dashboard__wellness-name">
-                    {activity ? activity.name : "Unknown activity"}
-                  </span>
-                  <span className="dashboard__wellness-date">
-                    {formatShortDate(completion.completedAt)}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+        <section className="dashboard__panel">
+          <h2 className="dashboard__heading">
+            {BRAND.copy.completedWellnessHeading}
+          </h2>
+          {!isLoggedIn ? (
+            <p className="dashboard__prompt">
+              {BRAND.copy.loginToTrackWellness}
+            </p>
+          ) : wellnessCompletions.length === 0 ? (
+            <p className="dashboard__prompt">{BRAND.copy.noWellnessYet}</p>
+          ) : (
+            <ul className="dashboard__list dashboard__list_scroll">
+              {wellnessCompletions.map((completion) => {
+                const activity = wellnessActivities.find(
+                  (a) => a.id === completion.activityId,
+                );
+                return (
+                  <li key={completion._id} className="dashboard__wellness-item">
+                    <span className="dashboard__wellness-name">
+                      {activity ? activity.name : "Unknown activity"}
+                    </span>
+                    <span className="dashboard__wellness-date">
+                      {formatShortDate(completion.completedAt)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+      </div>
 
       {selectedCompletion && (
         <CompletionModal
