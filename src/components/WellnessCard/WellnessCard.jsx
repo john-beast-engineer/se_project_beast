@@ -1,14 +1,12 @@
 import "./WellnessCard.css";
 
 function WellnessCard({ activity, onCardClick }) {
-  const handleClick = () => {
-    onCardClick?.(activity);
-  };
-
   return (
-    <li className="wellness-card" onClick={handleClick}>
-      <h3 className="wellness-card__name">{activity.name}</h3>
-      <p className="wellness-card__category">{activity.category}</p>
+    <li className="wellness-card" onClick={() => onCardClick?.(activity)}>
+      <h4 className="wellness-card__name">{activity.name}</h4>
+      {/* The when, not the what: in the moment you're scanning for your
+          own situation, not for a technique name you half remember. */}
+      <p className="wellness-card__when">For when {activity.useWhen}</p>
     </li>
   );
 }

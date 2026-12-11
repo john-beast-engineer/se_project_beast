@@ -1,0 +1,423 @@
+/* Shared styling for the wellness activity runners. */
+
+.runner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.runner__actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.runner__btn {
+  padding: 10px 18px;
+  background: none;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.runner__btn:hover:not(:disabled) {
+  color: var(--color-text);
+  border-color: var(--color-accent);
+}
+
+.runner__btn_primary {
+  background: var(--color-accent-fill);
+  border-color: var(--color-accent);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.runner__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.runner__meta {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-dim);
+}
+
+.runner__closing {
+  margin: 0;
+  padding: 12px 14px;
+  background: var(--color-accent-wash);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+.runner__progress {
+  display: flex;
+  gap: 5px;
+}
+
+.runner__pip {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-surface-raised);
+  transition: background var(--transition-fast);
+}
+
+.runner__pip_on {
+  background: var(--color-accent);
+}
+
+/* ---- Paced breathing ---- */
+
+.runner_breathing {
+  align-items: center;
+}
+
+.breathe {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 200px;
+  height: 200px;
+}
+
+.breathe__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--color-accent);
+  background: var(--color-accent-wash);
+  box-shadow: var(--glow-accent-sm);
+}
+
+.breathe__center {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.breathe__phase {
+  font-size: var(--font-size-large);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.breathe__count {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+}
+
+.breathe__meta {
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-size-small);
+  color: var(--color-text-dim);
+}
+
+/* ---- Written prompts ---- */
+
+.written__label {
+  display: block;
+  font-size: var(--font-size-base);
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+.written__input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.written__input::placeholder {
+  color: var(--color-text-dim);
+}
+
+.written__input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.written__review {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.written__review-label {
+  display: block;
+  font-size: var(--font-size-small);
+  color: var(--color-text-dim);
+  margin-bottom: 2px;
+}
+
+.written__review-answer {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-sm);
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+/* ---- Sorter ---- */
+
+.sorter__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sorter__item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-md);
+}
+
+.sorter__text {
+  line-height: 1.4;
+}
+
+.sorter__buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.sorter__btn {
+  flex: 1;
+  padding: 8px 10px;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.sorter__btn_on {
+  background: var(--color-accent-fill);
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.sorter__result-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  line-height: 1.6;
+}
+
+/* ---- Urge timer ---- */
+
+.urge {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.urge__bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-surface-raised);
+  overflow: hidden;
+}
+
+.urge__fill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent-fill);
+  transition: width 0.25s linear;
+}
+
+.urge__clock {
+  font-size: var(--font-size-large);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.urge__prompt {
+  margin: 0;
+  min-height: 3.2em;
+  padding: 14px;
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-md);
+  line-height: 1.55;
+}
+
+/* ---- Picker ---- */
+
+.picker__prompt {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.picker__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.picker__option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: 13px 15px;
+  text-align: left;
+  background: var(--color-surface-raised);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--font-size-base);
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.picker__option_on {
+  border-color: var(--color-accent);
+  background: var(--color-accent-wash);
+}
+
+.picker__detail {
+  font-size: var(--font-size-small);
+  color: var(--color-text-dim);
+}
+
+.picker__followup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* ---- Checklist ---- */
+
+.checklist__group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.checklist__group-label {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+}
+
+.checklist__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.checklist__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checklist__tick {
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  background: none;
+  border: 1.5px solid var(--color-border);
+  border-radius: 50%;
+  color: transparent;
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.checklist__tick_on {
+  background: var(--color-accent-fill);
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.checklist__input {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 10px;
+  background: var(--color-surface-raised);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-small);
+}
+
+.checklist__input:disabled {
+  opacity: 0.35;
+}
+
+.checklist__input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+/* ---- Countdown ---- */
+
+.countdown__task {
+  margin: 0;
+  font-size: var(--font-size-large);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.countdown__clock {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-accent);
+}

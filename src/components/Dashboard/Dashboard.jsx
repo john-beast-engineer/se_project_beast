@@ -12,7 +12,7 @@ import {
   getHabits,
   getHabitCheckins,
 } from "../../utils/storage.js";
-import { wellnessActivities } from "../../utils/wellnessActivities.js";
+import { findActivityById } from "../../utils/wellnessActivities.js";
 import { calculateXp, getProgress, formatDuration } from "../../utils/xp.js";
 import { formatShortDate } from "../../utils/dates.js";
 import { BRAND } from "../../config/brand.js";
@@ -247,9 +247,7 @@ function Dashboard({ isLoggedIn }) {
           ) : (
             <ul className="dashboard__list dashboard__list_scroll">
               {wellnessCompletions.map((completion) => {
-                const activity = wellnessActivities.find(
-                  (a) => a.id === completion.activityId,
-                );
+                const activity = findActivityById(completion.activityId);
                 return (
                   <li key={completion._id} className="dashboard__wellness-item">
                     <span className="dashboard__wellness-name">

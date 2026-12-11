@@ -11,3 +11,44 @@
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
   gap: 16px;
 }
+
+.wellness-browse__title {
+  margin: 0 0 4px;
+}
+
+.wellness-browse__intro {
+  margin: 0 0 var(--spacing-md);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  max-width: 48ch;
+}
+
+.wellness-browse__group {
+  margin-bottom: var(--spacing-md);
+}
+
+.wellness-browse__group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.wellness-browse__group-title {
+  margin: 0;
+  font-size: var(--font-size-base);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--color-accent);
+}
+
+.wellness-browse__group-blurb {
+  font-size: var(--font-size-small);
+  color: var(--color-text-dim);
+}
+
+.wellness-browse__group .wellness-browse__list {
+  margin: 0;
+  gap: 8px;
+}
