@@ -17,3 +17,10 @@
 .workout-card__delete:hover {
   color: var(--color-accent);
 }
+
+.workout-card__last {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--font-size-small);
+  color: var(--color-text-dim);
+}

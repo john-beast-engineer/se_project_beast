@@ -2,6 +2,7 @@ import { useState } from "react";
 import "./WorkoutModal.css";
 import logo from "../../assets/logo1.png";
 import { formatDuration } from "../../utils/xp.js";
+import { formatRelativeDay } from "../../utils/dates.js";
 import Timer from "../Timer/Timer.jsx";
 
 function getYouTubeEmbed(url) {
@@ -14,6 +15,7 @@ function getYouTubeEmbed(url) {
 
 function WorkoutModal({
   workout,
+  lastCompletion,
   onClose,
   onComplete,
   onRemoveExercise,
@@ -40,15 +42,13 @@ function WorkoutModal({
         </button>
         <h2 className="workout-modal__title">{workout.name}</h2>
 
-        {!workout.completed && (
-          <button
-            className="workout-modal__edit"
-            type="button"
-            onClick={() => setIsEditing((v) => !v)}
-          >
-            {isEditing ? "Done" : "Edit"}
-          </button>
-        )}
+        <button
+          className="workout-modal__edit"
+          type="button"
+          onClick={() => setIsEditing((v) => !v)}
+        >
+          {isEditing ? "Done" : "Edit"}
+        </button>
 
         <ul className="workout-modal__list">
           {workout.exercises.map((exercise, index) => {
@@ -144,28 +144,27 @@ function WorkoutModal({
           </button>
         )}
 
-        {workout.completed ? (
-          <>
-            <p className="workout-modal__done">✓ Completed</p>
-            {workout.durationSeconds != null && (
-              <p className="workout-modal__duration">
-                Last time: {formatDuration(workout.durationSeconds)}
-              </p>
-            )}
-          </>
-        ) : (
-          <>
-            <Timer seconds={seconds} setSeconds={setSeconds} />
-
-            <button
-              className="workout-modal__complete"
-              type="button"
-              onClick={() => onComplete(seconds)}
-            >
-              Mark Complete
-            </button>
-          </>
+        {/* No completed/not-completed branch any more: a workout is a
+            template, so the timer and the complete button are always
+            available and finishing it logs another run. */}
+        {lastCompletion && (
+          <p className="workout-modal__duration">
+            Last done {formatRelativeDay(lastCompletion.completedAt)}
+            {lastCompletion.durationSeconds != null
+              ? ` · ${formatDuration(lastCompletion.durationSeconds)}`
+              : ""}
+          </p>
         )}
+
+        <Timer seconds={seconds} setSeconds={setSeconds} />
+
+        <button
+          className="workout-modal__complete"
+          type="button"
+          onClick={() => onComplete(seconds)}
+        >
+          Mark Complete
+        </button>
       </div>
     </div>
   );

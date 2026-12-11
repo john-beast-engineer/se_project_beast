@@ -101,6 +101,44 @@
   border-radius: 8px;
 }
 
+/* Workout history rows match the wellness rows — both are the same
+   kind of thing now, a dated record of something completed. */
+.dashboard__history-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 24px;
+  background: var(--color-surface);
+  border-radius: 8px;
+}
+
+.dashboard__history-name {
+  flex: 1;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.dashboard__history-meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+  white-space: nowrap;
+}
+
+.dashboard__history-delete {
+  background: none;
+  border: none;
+  color: var(--color-text-dim);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0;
+  transition: color var(--transition-fast);
+}
+
+.dashboard__history-delete:hover {
+  color: var(--color-accent);
+}
+
 .dashboard__wellness-name {
   color: var(--color-text);
   font-weight: 600;

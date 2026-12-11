@@ -44,6 +44,30 @@ export function deleteWorkout(id) {
   }).then(checkResponse);
 }
 
+/* Completing a workout writes a history record rather than flipping a
+   flag on the workout, so the same workout can be done again and each
+   run keeps its own date and duration. */
+export function completeWorkout(workoutId, durationSeconds) {
+  return fetch(`${BASE_URL}/workout-completions`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ workoutId, durationSeconds }),
+  }).then(checkResponse);
+}
+
+export function getWorkoutCompletions() {
+  return fetch(`${BASE_URL}/workout-completions`, {
+    headers: authHeaders(),
+  }).then(checkResponse);
+}
+
+export function deleteWorkoutCompletion(id) {
+  return fetch(`${BASE_URL}/workout-completions/${id}`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  }).then(checkResponse);
+}
+
 export function completeWellnessActivity(activityId, durationSeconds) {
   return fetch(`${BASE_URL}/wellness-completions`, {
     method: "POST",

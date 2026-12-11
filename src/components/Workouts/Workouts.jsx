@@ -7,12 +7,15 @@ import {
   getWorkouts,
   updateWorkout,
   deleteWorkout,
+  completeWorkout,
+  getWorkoutCompletions,
 } from "../../utils/storage.js";
 import "./Workouts.css";
 
 function Workouts({ setWorkoutBeingEdited }) {
   const navigate = useNavigate();
   const [workouts, setWorkouts] = useState([]);
+  const [completions, setCompletions] = useState([]);
   const [selectedWorkout, setSelectedWorkout] = useState(null);
   const [editingExercise, setEditingExercise] = useState(null);
 
@@ -20,7 +23,14 @@ function Workouts({ setWorkoutBeingEdited }) {
     getWorkouts()
       .then((data) => setWorkouts(data))
       .catch(console.error);
+
+    getWorkoutCompletions().then(setCompletions).catch(console.error);
   }, []);
+
+  /* Completions arrive newest-first from the server, so the first match
+     for a workout is its most recent run. */
+  const lastCompletionFor = (workoutId) =>
+    completions.find((c) => c.workoutId === workoutId) || null;
 
   const handleCardClick = (workout) => {
     setSelectedWorkout(workout);
@@ -28,15 +38,13 @@ function Workouts({ setWorkoutBeingEdited }) {
 
   const handleCloseModal = () => setSelectedWorkout(null);
 
+  /* Logs a run instead of marking the workout done for good, so the
+     workout stays in Saved and can be repeated tomorrow. */
   const handleCompleteWorkout = (durationSeconds) => {
-    updateWorkout(selectedWorkout._id, { completed: true, durationSeconds })
-      .then((updatedWorkout) => {
-        setWorkouts((current) =>
-          current.map((w) =>
-            w._id === selectedWorkout._id ? updatedWorkout : w,
-          ),
-        );
-        setSelectedWorkout(updatedWorkout);
+    completeWorkout(selectedWorkout._id, durationSeconds)
+      .then((completion) => {
+        setCompletions((current) => [completion, ...current]);
+        setSelectedWorkout(null);
       })
       .catch(console.error);
   };
@@ -78,11 +86,6 @@ function Workouts({ setWorkoutBeingEdited }) {
     const updatedExercises = selectedWorkout.exercises.map((ex) =>
       ex.id === editingExercise.id ? { ...ex, sets, reps } : ex,
     );
-    console.log({
-      editingExercise,
-      exercises: selectedWorkout.exercises,
-      updatedExercises,
-    });
 
     updateWorkout(selectedWorkout._id, { exercises: updatedExercises })
       .then((updatedWorkout) => {
@@ -114,6 +117,7 @@ function Workouts({ setWorkoutBeingEdited }) {
             <WorkoutCard
               key={workout._id}
               workout={workout}
+              lastCompletion={lastCompletionFor(workout._id)}
               onCardClick={handleCardClick}
               onDelete={handleDeleteWorkout}
             />
@@ -124,6 +128,7 @@ function Workouts({ setWorkoutBeingEdited }) {
       {selectedWorkout && (
         <WorkoutModal
           workout={selectedWorkout}
+          lastCompletion={lastCompletionFor(selectedWorkout._id)}
           onClose={handleCloseModal}
           onComplete={handleCompleteWorkout}
           onRemoveExercise={handleRemoveExercise}

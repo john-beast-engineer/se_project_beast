@@ -1,38 +1,44 @@
 import { useState, useEffect } from "react";
 import { NavLink } from "react-router-dom";
 import XpBar from "../XpBar/XpBar.jsx";
-import WorkoutCard from "../WorkoutCard/WorkoutCard.jsx";
 import {
-  getWorkouts,
-  deleteWorkout,
+  getWorkoutCompletions,
+  deleteWorkoutCompletion,
   getWellnessCompletions,
 } from "../../utils/storage.js";
 import { wellnessActivities } from "../../utils/wellnessActivities.js";
-import { calculateXp, getProgress } from "../../utils/xp.js"; // NEW
+import { calculateXp, getProgress, formatDuration } from "../../utils/xp.js";
+import { formatShortDate } from "../../utils/dates.js";
+import { BRAND } from "../../config/brand.js";
 import "./Dashboard.css";
 
 function Dashboard({ isLoggedIn }) {
-  const [workouts, setWorkouts] = useState([]);
+  const [workoutCompletions, setWorkoutCompletions] = useState([]);
   const [wellnessCompletions, setWellnessCompletions] = useState([]);
 
   useEffect(() => {
     if (!isLoggedIn) return;
 
-    getWorkouts().then(setWorkouts).catch(console.error);
+    getWorkoutCompletions().then(setWorkoutCompletions).catch(console.error);
 
     getWellnessCompletions().then(setWellnessCompletions).catch(console.error);
   }, [isLoggedIn]);
 
-  const completedWorkouts = workouts.filter((w) => w.completed);
+  /* XP is counted off completion records, so repeating a workout earns
+     it again — the old boolean could only ever be worth 50 once. */
+  const xp = calculateXp(
+    workoutCompletions.length,
+    wellnessCompletions.length,
+  );
+  const progress = getProgress(xp);
 
-  const xp = calculateXp(completedWorkouts.length, wellnessCompletions.length); // NEW
-  const progress = getProgress(xp); // NEW
-
-  const handleDeleteWorkout = (id) => {
-    if (!window.confirm("Delete this workout? This can't be undone.")) return;
-    deleteWorkout(id)
+  /* Removes the record of a run, not the workout itself. The workout
+     lives in Saved and is untouched. */
+  const handleDeleteCompletion = (id) => {
+    if (!window.confirm("Remove this from your history?")) return;
+    deleteWorkoutCompletion(id)
       .then(() => {
-        setWorkouts((current) => current.filter((w) => w._id !== id));
+        setWorkoutCompletions((current) => current.filter((c) => c._id !== id));
       })
       .catch(console.error);
   };
@@ -48,7 +54,8 @@ function Dashboard({ isLoggedIn }) {
         <h2 className="dashboard__beast-name">{progress.level.name}</h2>
         {progress.next && (
           <p className="dashboard__beast-next">
-            {progress.max - progress.current} XP to {progress.next.name}
+            {progress.max - progress.current} {BRAND.pointsLabel} to{" "}
+            {progress.next.name}
           </p>
         )}
       </section>
@@ -70,34 +77,52 @@ function Dashboard({ isLoggedIn }) {
       </nav>
 
       <section className="dashboard__completed">
-        <h2 className="dashboard__heading">Completed workouts</h2>
+        <h2 className="dashboard__heading">
+          {BRAND.copy.completedWorkoutsHeading}
+        </h2>
         {!isLoggedIn ? (
           <p className="dashboard__prompt">
-            Log in to track your conquered workouts.
+            {BRAND.copy.loginToTrackWorkouts}
           </p>
-        ) : completedWorkouts.length === 0 ? (
-          <p className="dashboard__prompt">No workouts conquered yet.</p>
+        ) : workoutCompletions.length === 0 ? (
+          <p className="dashboard__prompt">{BRAND.copy.noWorkoutsYet}</p>
         ) : (
           <ul className="dashboard__list">
-            {completedWorkouts.map((workout) => (
-              <WorkoutCard
-                key={workout._id}
-                workout={workout}
-                onDelete={handleDeleteWorkout}
-              />
+            {workoutCompletions.map((completion) => (
+              <li key={completion._id} className="dashboard__history-item">
+                <span className="dashboard__history-name">
+                  {completion.workoutName}
+                </span>
+                <span className="dashboard__history-meta">
+                  {formatShortDate(completion.completedAt)}
+                  {completion.durationSeconds != null
+                    ? ` · ${formatDuration(completion.durationSeconds)}`
+                    : ""}
+                </span>
+                <button
+                  className="dashboard__history-delete"
+                  type="button"
+                  aria-label={`Remove ${completion.workoutName} from history`}
+                  onClick={() => handleDeleteCompletion(completion._id)}
+                >
+                  ×
+                </button>
+              </li>
             ))}
           </ul>
         )}
       </section>
 
       <section className="dashboard__completed">
-        <h2 className="dashboard__heading">Completed wellness</h2>
+        <h2 className="dashboard__heading">
+          {BRAND.copy.completedWellnessHeading}
+        </h2>
         {!isLoggedIn ? (
           <p className="dashboard__prompt">
-            Log in to track your wellness practice.
+            {BRAND.copy.loginToTrackWellness}
           </p>
         ) : wellnessCompletions.length === 0 ? (
-          <p className="dashboard__prompt">No activities completed yet.</p>
+          <p className="dashboard__prompt">{BRAND.copy.noWellnessYet}</p>
         ) : (
           <ul className="dashboard__list">
             {wellnessCompletions.map((completion) => {
@@ -110,7 +135,7 @@ function Dashboard({ isLoggedIn }) {
                     {activity ? activity.name : "Unknown activity"}
                   </span>
                   <span className="dashboard__wellness-date">
-                    {new Date(completion.completedAt).toLocaleDateString()}
+                    {formatShortDate(completion.completedAt)}
                   </span>
                 </li>
               );

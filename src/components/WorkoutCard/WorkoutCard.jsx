@@ -1,8 +1,20 @@
+import { formatRelativeDay } from "../../utils/dates.js";
+import { formatDuration } from "../../utils/xp.js";
 import "./WorkoutCard.css";
 
-function WorkoutCard({ workout, onCardClick, onDelete }) {
+function WorkoutCard({ workout, lastCompletion, onCardClick, onDelete }) {
   const name = workout.name;
   const count = workout.exercises.length;
+
+  /* Workouts are reusable templates now, so "done" is no longer a state
+     the card sits in — what's useful is when it was last run. */
+  const lastRun = lastCompletion
+    ? formatRelativeDay(lastCompletion.completedAt)
+    : null;
+  const lastTime =
+    lastCompletion && lastCompletion.durationSeconds != null
+      ? formatDuration(lastCompletion.durationSeconds)
+      : null;
 
   const handleClick = () => {
     onCardClick?.(workout);
@@ -16,8 +28,6 @@ function WorkoutCard({ workout, onCardClick, onDelete }) {
   return (
     <li className="workout-card" onClick={handleClick}>
       <div className="workout-card__header">
-        {" "}
-        {/* NEW: flex row holding title + X */}
         <h2 className="workout-card__name">{name}</h2>
         <button
           className="workout-card__delete"
@@ -28,7 +38,12 @@ function WorkoutCard({ workout, onCardClick, onDelete }) {
         </button>
       </div>
       <p className="workout-card__count">{count} exercises</p>
-      {workout.completed && <span className="workout-card__done">✓ Done</span>}
+      {lastRun && (
+        <span className="workout-card__last">
+          Last done {lastRun}
+          {lastTime ? ` · ${lastTime}` : ""}
+        </span>
+      )}
     </li>
   );
 }
