@@ -1,15 +1,78 @@
+/* Thin full-width blocks rather than cards: a saved workout is a row
+   in a list you scan, not a tile you browse. Everything sits on one
+   line so eight of them fit on a phone without scrolling. */
+.workout-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--color-surface);
+  /* A transparent border, not none: a border that appears on hover
+     would change the row's height and nudge the list. */
+  border: 1px solid transparent;
+  border-left: 3px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .workout-card:hover {
+    background: var(--color-surface-raised);
+    border-color: var(--color-accent);
+    border-left-color: var(--color-accent);
+  }
+}
+
+/* Press reads as a brighter flash rather than the global scale bump —
+   a full-width row growing 3% looks like the layout broke. */
+.workout-card:active {
+  background: var(--color-accent-wash);
+  border-left-color: var(--color-accent);
+}
+
 .workout-card__header {
   display: flex;
   align-items: center;
-  gap: 8px; /* space between title and X */
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.workout-card__name {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workout-card__count {
+  margin: 0;
+  flex-shrink: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.workout-card__last {
+  flex-shrink: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-dim);
+  white-space: nowrap;
 }
 
 .workout-card__delete {
+  flex-shrink: 0;
   background: none;
   border: none;
   color: var(--color-text-dim);
   font-size: 20px;
   line-height: 1;
+  padding: 0 2px;
   cursor: pointer;
   transition: color var(--transition-fast);
 }
@@ -18,9 +81,10 @@
   color: var(--color-accent);
 }
 
-.workout-card__last {
-  display: block;
-  margin-top: 4px;
-  font-size: var(--font-size-small);
-  color: var(--color-text-dim);
+/* On a phone the last-done line is the first thing to go: the name
+   and the exercise count carry the row. */
+@media (max-width: 480px) {
+  .workout-card__last {
+    display: none;
+  }
 }

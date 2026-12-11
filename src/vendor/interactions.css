@@ -36,8 +36,10 @@ button,
   -webkit-tap-highlight-color: transparent;
 }
 
+/* .workout-card is deliberately absent: it's a full-width row now, and
+   a row that grows 3% reads as the layout breaking rather than as a
+   press. It gets a colour flash in its own stylesheet instead. */
 .dashboard__tile:active,
-.workout-card:active,
 .card:active,
 .wellness-card:active,
 .dashboard__history-item:active,
@@ -55,7 +57,6 @@ button:active,
 /* ---- Hover: pointer devices only --------------------------------- */
 
 @media (hover: hover) and (pointer: fine) {
-  .workout-card:hover,
   .card:hover,
   .wellness-card:hover {
     transform: translateY(-3px);
@@ -111,14 +112,12 @@ button:active,
   }
 
   .dashboard__tile:active,
-  .workout-card:active,
   .card:active,
   .wellness-card:active,
   .dashboard__history-item:active,
   .ratio-chart__legend-item:active,
   button:active,
   .bottom-nav__tab:active,
-  .workout-card:hover,
   .card:hover,
   .wellness-card:hover,
   .dashboard__tile:hover {

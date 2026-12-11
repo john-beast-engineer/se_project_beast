@@ -1,3 +1,30 @@
 .workouts {
-  padding-bottom: 40px;
+  padding: var(--spacing-md) var(--spacing-md) 40px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.workouts__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.workouts__empty {
+  padding: var(--spacing-md) 0;
+  color: var(--color-text-muted);
+}
+
+.workouts__empty-link {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--color-accent);
+  text-decoration: none;
+}
+
+.workouts__empty-link:hover {
+  color: var(--color-secondary);
 }

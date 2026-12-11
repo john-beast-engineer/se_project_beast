@@ -29,21 +29,22 @@ function WorkoutCard({ workout, lastCompletion, onCardClick, onDelete }) {
     <li className="workout-card" onClick={handleClick}>
       <div className="workout-card__header">
         <h2 className="workout-card__name">{name}</h2>
-        <button
-          className="workout-card__delete"
-          type="button"
-          onClick={handleDelete}
-        >
-          ×
-        </button>
       </div>
       <p className="workout-card__count">{count} exercises</p>
       {lastRun && (
         <span className="workout-card__last">
-          Last done {lastRun}
+          {lastRun}
           {lastTime ? ` · ${lastTime}` : ""}
         </span>
       )}
+      <button
+        className="workout-card__delete"
+        type="button"
+        aria-label={`Delete ${name}`}
+        onClick={handleDelete}
+      >
+        ×
+      </button>
     </li>
   );
 }
