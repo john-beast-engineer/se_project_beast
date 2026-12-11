@@ -11,8 +11,11 @@ function WorkoutSection() {
         <NavLink to="/workout/browse" className={getSubNavClass}>
           Browse
         </NavLink>
-        <NavLink to="/workout/saved" className={getSubNavClass}>
-          Saved
+        <NavLink to="/workout/exercises" className={getSubNavClass}>
+          My Exercises
+        </NavLink>
+        <NavLink to="/workout/workouts" className={getSubNavClass}>
+          My Workouts
         </NavLink>
       </nav>
 

@@ -1,8 +1,6 @@
 import { useState } from "react";
 import "./WorkoutModal.css";
 import logo from "../../assets/logo1.png";
-import { formatDuration } from "../../utils/xp.js";
-import { formatRelativeDay } from "../../utils/dates.js";
 import Timer from "../Timer/Timer.jsx";
 
 function getYouTubeEmbed(url) {
@@ -15,7 +13,6 @@ function getYouTubeEmbed(url) {
 
 function WorkoutModal({
   workout,
-  lastCompletion,
   onClose,
   onComplete,
   onRemoveExercise,
@@ -147,15 +144,6 @@ function WorkoutModal({
         {/* No completed/not-completed branch any more: a workout is a
             template, so the timer and the complete button are always
             available and finishing it logs another run. */}
-        {lastCompletion && (
-          <p className="workout-modal__duration">
-            Last done {formatRelativeDay(lastCompletion.completedAt)}
-            {lastCompletion.durationSeconds != null
-              ? ` · ${formatDuration(lastCompletion.durationSeconds)}`
-              : ""}
-          </p>
-        )}
-
         <Timer seconds={seconds} setSeconds={setSeconds} />
 
         <button

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
 import Header from "../Header/Header.jsx";
 import Browse from "../Browse/Browse.jsx";
 import Workouts from "../Workouts/Workouts.jsx";
@@ -11,8 +11,10 @@ import RegisterModal from "../RegisterModal/RegisterModal.jsx";
 import LoginModal from "../LoginModal/LoginModal.jsx";
 import BottomNav from "../BottomNav/BottomNav.jsx";
 import Habits from "../Habits/Habits.jsx";
+import SavedExercises from "../SavedExercises/SavedExercises.jsx";
 import Splash from "../Splash/Splash.jsx";
 import { CurrentUserContext } from "../../contexts/CurrentUserContext.js";
+import { DraftWorkoutProvider } from "../../contexts/DraftWorkoutProvider.jsx";
 import ProtectedRoute from "../ProtectedRoute/ProtectedRoute.jsx";
 import { register, login, checkToken } from "../../utils/auth.js";
 import { setToken, getToken, removeToken } from "../../utils/token.js";
@@ -92,7 +94,8 @@ function App() {
 
   return (
     <CurrentUserContext.Provider value={currentUser}>
-      <div className="page">
+      <DraftWorkoutProvider>
+        <div className="page">
         {isAuthChecking ? null : !isLoggedIn ? (
           <Splash
             onLogin={handleLogin}
@@ -133,7 +136,18 @@ function App() {
                   }
                 />
                 <Route
-                  path="saved"
+                  path="exercises"
+                  element={
+                    <ProtectedRoute
+                      isLoggedIn={isLoggedIn}
+                      isAuthChecking={isAuthChecking}
+                    >
+                      <SavedExercises />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="workouts"
                   element={
                     <ProtectedRoute
                       isLoggedIn={isLoggedIn}
@@ -142,6 +156,12 @@ function App() {
                       <Workouts setWorkoutBeingEdited={setWorkoutBeingEdited} />
                     </ProtectedRoute>
                   }
+                />
+                {/* The old path, kept so a bookmark or a link from
+                    before the rename still lands somewhere. */}
+                <Route
+                  path="saved"
+                  element={<Navigate to="/workout/workouts" replace />}
                 />
               </Route>
 
@@ -186,7 +206,8 @@ function App() {
           onSwitchToRegister={handleOpenRegister}
           authError={authError}
         />
-      </div>
+        </div>
+      </DraftWorkoutProvider>
     </CurrentUserContext.Provider>
   );
 }

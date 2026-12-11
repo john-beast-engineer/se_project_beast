@@ -8,14 +8,12 @@ import {
   updateWorkout,
   deleteWorkout,
   completeWorkout,
-  getWorkoutCompletions,
 } from "../../utils/storage.js";
 import "./Workouts.css";
 
 function Workouts({ setWorkoutBeingEdited }) {
   const navigate = useNavigate();
   const [workouts, setWorkouts] = useState([]);
-  const [completions, setCompletions] = useState([]);
   const [selectedWorkout, setSelectedWorkout] = useState(null);
   const [editingExercise, setEditingExercise] = useState(null);
 
@@ -23,14 +21,7 @@ function Workouts({ setWorkoutBeingEdited }) {
     getWorkouts()
       .then((data) => setWorkouts(data))
       .catch(console.error);
-
-    getWorkoutCompletions().then(setCompletions).catch(console.error);
   }, []);
-
-  /* Completions arrive newest-first from the server, so the first match
-     for a workout is its most recent run. */
-  const lastCompletionFor = (workoutId) =>
-    completions.find((c) => c.workoutId === workoutId) || null;
 
   const handleCardClick = (workout) => {
     setSelectedWorkout(workout);
@@ -42,10 +33,7 @@ function Workouts({ setWorkoutBeingEdited }) {
      workout stays in Saved and can be repeated tomorrow. */
   const handleCompleteWorkout = (durationSeconds) => {
     completeWorkout(selectedWorkout._id, durationSeconds)
-      .then((completion) => {
-        setCompletions((current) => [completion, ...current]);
-        setSelectedWorkout(null);
-      })
+      .then(() => setSelectedWorkout(null))
       .catch(console.error);
   };
 
@@ -117,7 +105,6 @@ function Workouts({ setWorkoutBeingEdited }) {
             <WorkoutCard
               key={workout._id}
               workout={workout}
-              lastCompletion={lastCompletionFor(workout._id)}
               onCardClick={handleCardClick}
               onDelete={handleDeleteWorkout}
             />
@@ -128,7 +115,6 @@ function Workouts({ setWorkoutBeingEdited }) {
       {selectedWorkout && (
         <WorkoutModal
           workout={selectedWorkout}
-          lastCompletion={lastCompletionFor(selectedWorkout._id)}
           onClose={handleCloseModal}
           onComplete={handleCompleteWorkout}
           onRemoveExercise={handleRemoveExercise}

@@ -82,6 +82,40 @@ export function getWellnessCompletions() {
   }).then(checkResponse);
 }
 
+/* ---- Saved exercises ---- */
+
+export function getSavedExercises() {
+  return fetch(`${BASE_URL}/saved-exercises`, {
+    headers: authHeaders(),
+  }).then(checkResponse);
+}
+
+/* Sends the whole normalized exercise, not just its id: the server
+   keeps a copy, since wger exercises and custom ones have no shared
+   collection to reference. */
+export function saveExercise(exercise) {
+  return fetch(`${BASE_URL}/saved-exercises`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({
+      exerciseId: exercise.id,
+      name: exercise.name,
+      category: exercise.category,
+      imageUrl: exercise.imageUrl,
+      videoUrl: exercise.videoUrl,
+      description: exercise.description,
+      source: exercise.source,
+    }),
+  }).then(checkResponse);
+}
+
+export function unsaveExercise(exerciseId) {
+  return fetch(
+    `${BASE_URL}/saved-exercises/${encodeURIComponent(exerciseId)}`,
+    { method: "DELETE", headers: authHeaders() },
+  ).then(checkResponse);
+}
+
 /* ---- Habits ---- */
 
 export function getHabits() {

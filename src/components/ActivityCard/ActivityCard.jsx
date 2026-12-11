@@ -8,6 +8,8 @@ function ActivityCard({
   onCardClick,
   onCardAdd,
   onCardDelete,
+  onToggleSave,
+  isSaved,
   isBuildMode,
 }) {
   const currentUser = useContext(CurrentUserContext);
@@ -27,6 +29,10 @@ function ActivityCard({
     e.stopPropagation();
     onCardDelete(exercise._id);
   };
+  const handleToggleSave = (e) => {
+    e.stopPropagation();
+    onToggleSave(exercise);
+  };
 
   console.log(exercise.owner, currentUser._id);
 
@@ -42,6 +48,22 @@ function ActivityCard({
         <h2 className="card__name">{name}</h2>
         <p className="card__category">{category}</p>
       </div>
+
+      {onToggleSave && (
+        <button
+          className={`card__save-btn ${isSaved ? "card__save-btn_on" : ""}`}
+          type="button"
+          aria-pressed={!!isSaved}
+          aria-label={
+            isSaved ? `Unsave ${name}` : `Save ${name} for reuse`
+          }
+          onClick={handleToggleSave}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z" />
+          </svg>
+        </button>
+      )}
 
       {isCustom && onCardDelete && (
         <button

@@ -4,12 +4,14 @@ import ActivityCard from "../ActivityCard/ActivityCard";
 import ExerciseModal from "../ExerciseModal/ExerciseModal.jsx";
 import SetsRepsModal from "../SetsRepsModal/SetsRepsModal.jsx";
 import WorkoutNameModal from "../WorkoutNameModal/WorkoutNameModal.jsx";
+import DraftBar from "../DraftBar/DraftBar.jsx";
 import {
-  createWorkout,
   getCustomExercises,
   createCustomExercise,
   deleteCustomExercise,
-  updateWorkout,
+  getSavedExercises,
+  saveExercise,
+  unsaveExercise,
 } from "../../utils/storage.js";
 import CustomExerciseModal from "../CustomExerciseModal/CustomExerciseModal.jsx";
 import {
@@ -17,17 +19,21 @@ import {
   normalizeWgerExercise,
   normalizeCustomExercise,
 } from "../../utils/wgerApi.js";
+import { useDraftWorkout } from "../../contexts/DraftWorkoutContext.js";
 import "./Browse.css";
 
 function Browse({ isLoggedIn, workoutBeingEdited, setWorkoutBeingEdited }) {
   const navigate = useNavigate();
   const [exercises, setExercises] = useState([]);
+  const [savedIds, setSavedIds] = useState(new Set());
   const [selectedExercise, setSelectedExercise] = useState(null);
-  const [draftWorkout, setDraftWorkout] = useState(null);
   const [isNamingOpen, setIsNamingOpen] = useState(false);
   const [pendingExercise, setPendingExercise] = useState(null);
   const [isExerciseModalOpen, setIsExerciseModalOpen] = useState(false);
   const [query, setQuery] = useState("");
+
+  const { draft, isBuildMode, startDraft, seedFromWorkout, addExercise } =
+    useDraftWorkout();
 
   const loadExercises = () => {
     Promise.allSettled([getExercises(), getCustomExercises()])
@@ -50,20 +56,45 @@ function Browse({ isLoggedIn, workoutBeingEdited, setWorkoutBeingEdited }) {
   }, []);
 
   useEffect(() => {
-    if (workoutBeingEdited) {
-      setDraftWorkout({
-        _id: workoutBeingEdited._id,
-        name: workoutBeingEdited.name,
-        exercises: workoutBeingEdited.exercises,
-      });
-    }
-  }, [workoutBeingEdited]);
+    if (!isLoggedIn) return;
+    getSavedExercises()
+      .then((saved) => setSavedIds(new Set(saved.map((s) => s.exerciseId))))
+      .catch(console.error);
+  }, [isLoggedIn]);
 
-  const handleCardClick = (exercise) => {
-    setSelectedExercise(exercise);
-  };
+  useEffect(() => {
+    if (workoutBeingEdited) seedFromWorkout(workoutBeingEdited);
+  }, [workoutBeingEdited, seedFromWorkout]);
 
+  const handleCardClick = (exercise) => setSelectedExercise(exercise);
   const handleCloseModal = () => setSelectedExercise(null);
+
+  /* Flips the star locally first — a star that waits on a cold server
+     feels broken — and puts it back if the request fails. */
+  const handleToggleSave = (exercise) => {
+    const wasSaved = savedIds.has(exercise.id);
+
+    setSavedIds((current) => {
+      const next = new Set(current);
+      if (wasSaved) next.delete(exercise.id);
+      else next.add(exercise.id);
+      return next;
+    });
+
+    const request = wasSaved
+      ? unsaveExercise(exercise.id)
+      : saveExercise(exercise);
+
+    request.catch((err) => {
+      console.error(err);
+      setSavedIds((current) => {
+        const next = new Set(current);
+        if (wasSaved) next.add(exercise.id);
+        else next.delete(exercise.id);
+        return next;
+      });
+    });
+  };
 
   const handleCreateExercise = (data) => {
     createCustomExercise(data)
@@ -75,45 +106,15 @@ function Browse({ isLoggedIn, workoutBeingEdited, setWorkoutBeingEdited }) {
   };
 
   const handleCreateWorkout = (name) => {
-    setDraftWorkout({ name, exercises: [] });
+    startDraft(name);
     setIsNamingOpen(false);
   };
 
-  const handleStartAdd = (exercise) => {
-    setPendingExercise(exercise);
-  };
+  const handleStartAdd = (exercise) => setPendingExercise(exercise);
 
   const handleConfirmAdd = (sets, reps) => {
-    const alreadyAdded = draftWorkout.exercises.some(
-      (ex) => ex.id === pendingExercise.id,
-    );
-    if (!alreadyAdded) {
-      setDraftWorkout({
-        ...draftWorkout,
-        exercises: [
-          ...draftWorkout.exercises,
-          { ...pendingExercise, sets, reps },
-        ],
-      });
-    }
-
+    addExercise(pendingExercise, sets, reps);
     setPendingExercise(null);
-  };
-
-  const handleSaveWorkout = () => {
-    if (draftWorkout._id) {
-      updateWorkout(draftWorkout._id, { exercises: draftWorkout.exercises })
-        .then(() => {
-          setDraftWorkout(null);
-          setWorkoutBeingEdited(null);
-          navigate("/workout/saved");
-        })
-        .catch(console.error);
-    } else {
-      createWorkout(draftWorkout)
-        .then(() => setDraftWorkout(null))
-        .catch(console.error);
-    }
   };
 
   const handleDeleteExercise = (exerciseId) => {
@@ -126,6 +127,11 @@ function Browse({ isLoggedIn, workoutBeingEdited, setWorkoutBeingEdited }) {
   const handleAddFromDetail = (exercise) => {
     setSelectedExercise(null);
     setPendingExercise(exercise);
+  };
+
+  const handleSaved = () => {
+    setWorkoutBeingEdited(null);
+    navigate("/workout/workouts");
   };
 
   const visibleExercises = exercises.filter((ex) =>
@@ -146,7 +152,7 @@ function Browse({ isLoggedIn, workoutBeingEdited, setWorkoutBeingEdited }) {
         </button>
       )}
 
-      {isLoggedIn && (
+      {isLoggedIn && !isBuildMode && (
         <button
           className="browse__create-btn"
           type="button"
@@ -155,22 +161,8 @@ function Browse({ isLoggedIn, workoutBeingEdited, setWorkoutBeingEdited }) {
           + Create Workout
         </button>
       )}
-      {draftWorkout && (
-        <p className="browse__building">
-          {draftWorkout._id ? "Editing" : "Building"} {draftWorkout.name} (
-          {draftWorkout.exercises.length})
-        </p>
-      )}
 
-      {draftWorkout && (
-        <button
-          className="browse__save-btn"
-          type="button"
-          onClick={handleSaveWorkout}
-        >
-          {draftWorkout._id ? "Save Changes" : "Save Workout"}
-        </button>
-      )}
+      {draft && <DraftBar onSaved={handleSaved} />}
 
       <input
         className="browse__search"
@@ -182,14 +174,14 @@ function Browse({ isLoggedIn, workoutBeingEdited, setWorkoutBeingEdited }) {
 
       {visibleExercises.length === 0 ? (
         <div className="browse__empty">
-          <p>No exercises match "{query}".</p>
+          <p>No exercises match &quot;{query}&quot;.</p>
           {isLoggedIn && (
             <button
               className="browse__create-btn"
               type="button"
               onClick={() => setIsExerciseModalOpen(true)}
             >
-              + Create "{query}"
+              + Create &quot;{query}&quot;
             </button>
           )}
         </div>
@@ -202,7 +194,9 @@ function Browse({ isLoggedIn, workoutBeingEdited, setWorkoutBeingEdited }) {
               onCardClick={handleCardClick}
               onCardAdd={handleStartAdd}
               onCardDelete={handleDeleteExercise}
-              isBuildMode={draftWorkout !== null}
+              onToggleSave={isLoggedIn ? handleToggleSave : undefined}
+              isSaved={savedIds.has(exercise.id)}
+              isBuildMode={isBuildMode}
             />
           ))}
         </ul>
@@ -213,7 +207,7 @@ function Browse({ isLoggedIn, workoutBeingEdited, setWorkoutBeingEdited }) {
           exercise={selectedExercise}
           onClose={handleCloseModal}
           onAddToWorkout={handleAddFromDetail}
-          isBuildMode={draftWorkout !== null}
+          isBuildMode={isBuildMode}
         />
       )}
 

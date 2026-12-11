@@ -14,12 +14,15 @@ function getExercises() {
   ).then(checkResponse);
 }
 
+/* Optional chaining on translations, not just on the result: a single
+   wger record without that array would otherwise throw inside .map and
+   take the whole Browse page down with it. */
 export function getEnglishName(exercise) {
-  return exercise.translations.find((t) => t.language === 2)?.name;
+  return exercise.translations?.find((t) => t.language === 2)?.name;
 }
 
 export function getEnglishDescription(exercise) {
-  return exercise.translations.find((t) => t.language === 2)?.description;
+  return exercise.translations?.find((t) => t.language === 2)?.description;
 }
 
 export function normalizeWgerExercise(exercise) {
