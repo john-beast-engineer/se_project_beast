@@ -1,15 +1,23 @@
 import { useState, useEffect, useMemo } from "react";
 import HabitIcon from "../HabitIcon/HabitIcon.jsx";
+import {
+  requiredHabitStatus,
+  COMPLIANCE_WINDOW_DAYS,
+} from "../../utils/habitCompliance.js";
+import { GATE_AFTER_TIER_ID } from "../../utils/tierGate.js";
+import { BRAND } from "../../config/brand.js";
 import { HABIT_ICON_KEYS } from "../../utils/habitIcons.js";
 import {
   getHabits,
   createHabit,
+  updateHabit,
   deleteHabit,
   getHabitCheckins,
   toggleHabitCheckin,
 } from "../../utils/storage.js";
 import {
   lastNDayKeys,
+  windowEndingAt,
   weekdayInitial,
   streakFrom,
 } from "../../utils/dates.js";
@@ -17,12 +25,24 @@ import "./Habits.css";
 
 const STRIP_DAYS = 7;
 
+const CADENCE_OPTIONS = [
+  { value: 7, label: "Every day" },
+  { value: 6, label: "6 days a week" },
+  { value: 5, label: "5 days a week" },
+  { value: 4, label: "4 days a week" },
+  { value: 3, label: "3 days a week" },
+  { value: 2, label: "2 days a week" },
+  { value: 1, label: "Once a week" },
+];
+
 function Habits() {
   const [habits, setHabits] = useState([]);
   const [checkins, setCheckins] = useState([]);
   const [isAdding, setIsAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [newIcon, setNewIcon] = useState("star");
+  const [newRequired, setNewRequired] = useState(false);
+  const [newTimesPerWeek, setNewTimesPerWeek] = useState(7);
 
   const days = useMemo(() => lastNDayKeys(STRIP_DAYS), []);
   const today = days[days.length - 1];
@@ -82,14 +102,35 @@ function Habits() {
     e.preventDefault();
     if (!newName.trim()) return;
 
-    createHabit({ name: newName.trim(), icon: newIcon })
+    createHabit({
+      name: newName.trim(),
+      icon: newIcon,
+      required: newRequired,
+      timesPerWeek: newTimesPerWeek,
+    })
       .then((habit) => {
         setHabits((current) => [...current, habit]);
         setNewName("");
         setNewIcon("star");
+        setNewRequired(false);
+        setNewTimesPerWeek(7);
         setIsAdding(false);
       })
       .catch(console.error);
+  };
+
+  /* Optimistic, like the ticks. A habit's standard is something people
+     adjust while looking at the row, and waiting on a cold Render
+     instance to redraw a toggle makes it feel broken. */
+  const handlePatch = (habit, updates) => {
+    setHabits((current) =>
+      current.map((h) => (h._id === habit._id ? { ...h, ...updates } : h)),
+    );
+    updateHabit(habit._id, updates).catch(() => {
+      setHabits((current) =>
+        current.map((h) => (h._id === habit._id ? habit : h)),
+      );
+    });
   };
 
   const handleDelete = (habit) => {
@@ -104,6 +145,17 @@ function Habits() {
       })
       .catch(console.error);
   };
+
+  const complianceWindow = useMemo(
+    () => windowEndingAt(today, COMPLIANCE_WINDOW_DAYS),
+    [today],
+  );
+  const requiredStatus = requiredHabitStatus(habits, checkins, today);
+  const offTrack = requiredStatus.filter((s) => !s.onTrack);
+
+  const gateIndex = BRAND.tiers.findIndex((t) => t.id === GATE_AFTER_TIER_ID);
+  const gateTier = BRAND.tiers[gateIndex];
+  const firstGatedTier = BRAND.tiers[gateIndex + 1];
 
   const doneToday = habits.filter((h) => isChecked(h._id, today)).length;
   const ringPercent = habits.length
@@ -147,6 +199,30 @@ function Habits() {
         </div>
       </header>
 
+      {/* Stated plainly on the page where the decision is made. A gate
+          the user discovers only by being stuck behind it reads as a
+          bug, however well it is explained somewhere else. */}
+      {requiredStatus.length === 0 ? (
+        <p className="habits__gate">
+          Nothing here is required until you say so. Mark a habit
+          <strong> Required</strong> and it has to be kept to rank past{" "}
+          {gateTier.name}.
+        </p>
+      ) : offTrack.length === 0 ? (
+        <p className="habits__gate habits__gate_on">
+          Every required habit is on track.{" "}
+          {firstGatedTier ? `${firstGatedTier.name} and above are open.` : ""}
+        </p>
+      ) : (
+        <p className="habits__gate habits__gate_off">
+          {offTrack.length === 1
+            ? `${offTrack[0].habit.name} is behind.`
+            : `${offTrack.length} required habits are behind.`}{" "}
+          {firstGatedTier ? `${firstGatedTier.name} and above stay locked` : "Higher tiers stay locked"}{" "}
+          until each one hits its target over {COMPLIANCE_WINDOW_DAYS} days.
+        </p>
+      )}
+
       <div className="habits__strip-header" aria-hidden="true">
         <span className="habits__strip-spacer" />
         {days.map((day) => (
@@ -164,6 +240,14 @@ function Habits() {
             .map((c) => c.date);
           const streak = streakFrom(habitKeys);
           const todayDone = isChecked(habit._id, today);
+          const target = habit.timesPerWeek ?? 7;
+          /* Counted over the same trailing seven days the tier gate
+             uses, so the number on the chip is the number that
+             decides whether rank is held. */
+          const kept = complianceWindow.filter((day) =>
+            habitKeys.includes(day),
+          ).length;
+          const onTrack = kept >= target;
 
           return (
             <li
@@ -176,10 +260,50 @@ function Habits() {
 
               <span className="habit-row__text">
                 <span className="habit-row__name">{habit.name}</span>
-                <span className="habit-row__streak">
-                  {streak > 0
-                    ? `${streak} day${streak === 1 ? "" : "s"} running`
-                    : "Not started"}
+                <span className="habit-row__meta">
+                  <span className="habit-row__streak">
+                    {streak > 0
+                      ? `${streak} day${streak === 1 ? "" : "s"} running`
+                      : "Not started"}
+                  </span>
+
+                  {/* Tappable rather than hidden behind an edit mode.
+                      Deciding a habit is non-negotiable is the whole
+                      point of the feature, so it is one tap from the
+                      row it applies to. */}
+                  <button
+                    type="button"
+                    className={`habit-row__required ${
+                      habit.required ? "habit-row__required_on" : ""
+                    } ${
+                      habit.required && !onTrack ? "habit-row__required_off-track" : ""
+                    }`}
+                    aria-pressed={Boolean(habit.required)}
+                    onClick={() =>
+                      handlePatch(habit, { required: !habit.required })
+                    }
+                  >
+                    {habit.required ? `Required · ${kept}/${target}` : "Optional"}
+                  </button>
+
+                  {habit.required && (
+                    <select
+                      className="habit-row__cadence"
+                      value={target}
+                      aria-label={`How often ${habit.name} is required`}
+                      onChange={(e) =>
+                        handlePatch(habit, {
+                          timesPerWeek: Number(e.target.value),
+                        })
+                      }
+                    >
+                      {CADENCE_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </span>
               </span>
 
@@ -242,6 +366,35 @@ function Habits() {
               </button>
             ))}
           </div>
+          <label className="habits__required-field">
+            <input
+              type="checkbox"
+              checked={newRequired}
+              onChange={(e) => setNewRequired(e.target.checked)}
+            />
+            <span>
+              Required
+              <span className="habits__required-hint">
+                Must be kept to rank past {gateTier.name}
+              </span>
+            </span>
+          </label>
+
+          {newRequired && (
+            <select
+              className="habits__cadence-field"
+              value={newTimesPerWeek}
+              aria-label="How often this habit is required"
+              onChange={(e) => setNewTimesPerWeek(Number(e.target.value))}
+            >
+              {CADENCE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          )}
+
           <div className="habits__form-actions">
             <button className="habits__save" type="submit">
               Add habit

@@ -269,3 +269,14 @@
   display: block;
   margin: 0 auto 12px;
 }
+
+/* Shown in place of the "X XP to next tier" line when a rank is being
+   withheld. It replaces that line rather than sitting beside it: two
+   messages about the same bar, one saying you are close and one
+   saying you are blocked, is how people conclude the app is broken. */
+.dashboard__held {
+  margin: 0;
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  color: var(--color-accent);
+}

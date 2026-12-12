@@ -378,3 +378,110 @@
     gap: 4px;
   }
 }
+
+/* ---- Required habits and the tier gate ---- */
+
+.habits__gate {
+  margin: 0 0 16px;
+  padding: 11px 14px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-text-dim);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  color: var(--color-text-dim);
+}
+
+.habits__gate strong { color: var(--color-text); }
+
+.habits__gate_on {
+  border-left-color: var(--chart-wellness);
+  color: var(--color-text);
+}
+
+.habits__gate_off {
+  border-left-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.habit-row__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Quiet until it means something. An optional habit's chip should not
+   compete with the habit's own name. */
+.habit-row__required {
+  padding: 2px 8px;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text-dim);
+  font-family: inherit;
+  font-size: var(--font-size-xsmall);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.habit-row__required_on {
+  border-color: var(--chart-wellness);
+  color: var(--chart-wellness);
+}
+
+/* Required and behind is the one state worth shouting about, because
+   it is the one holding a rank back. */
+.habit-row__required_off-track {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+@media (hover: hover) {
+  .habit-row__required:hover { border-color: var(--color-text-dim); }
+}
+
+.habit-row__cadence,
+.habits__cadence-field {
+  padding: 3px 6px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-dim);
+  font-family: inherit;
+  font-size: var(--font-size-xsmall);
+  cursor: pointer;
+}
+
+.habits__cadence-field {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  font-size: var(--font-size-small);
+  color: var(--color-text);
+}
+
+.habits__required-field {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: var(--font-size-small);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.habits__required-field input {
+  margin-top: 2px;
+  accent-color: var(--color-accent);
+}
+
+.habits__required-hint {
+  display: block;
+  font-size: var(--font-size-xsmall);
+  line-height: 1.4;
+  color: var(--color-text-dim);
+}

@@ -14,9 +14,10 @@ import {
   getHabitCheckins,
 } from "../../utils/storage.js";
 import { findActivityById } from "../../utils/wellnessActivities.js";
-import { calculateXp, getLevel, getProgress, formatDuration } from "../../utils/xp.js";
+import { calculateXp, getProgress, formatDuration } from "../../utils/xp.js";
 import { recordTierAndDetectPromotion } from "../../utils/levelUp.js";
 import { TOUR_SEEN_KEY } from "../../utils/localData.js";
+import { getGrantedLevel, getHeldBack } from "../../utils/tierGate.js";
 import { formatShortDate } from "../../utils/dates.js";
 import { BRAND } from "../../config/brand.js";
 import "./Dashboard.css";
@@ -60,9 +61,17 @@ function Dashboard({ isLoggedIn }) {
         setHabits(habitList);
         setHabitCheckins(checkins);
 
-        const level = getLevel(
-          calculateXp(workouts.length, wellness.length, checkins.length),
-        );
+        /* The granted tier, so the confetti fires when the gate opens
+           rather than when the XP lands. Someone held at Wolf with
+           Rhino's XP has not been promoted yet, and telling them they
+           have would be a lie they can see through by looking at the
+           beast above it. */
+        const level = getGrantedLevel({
+          workoutCompletions: workouts,
+          wellnessCompletions: wellness,
+          habits: habitList,
+          habitCheckins: checkins,
+        });
         const promoted = recordTierAndDetectPromotion(level.id);
         if (promoted) setCelebration(promoted);
 
@@ -85,6 +94,22 @@ function Dashboard({ isLoggedIn }) {
     habitCheckins.length,
   );
   const progress = getProgress(xp);
+
+  /* What the user actually holds. XP alone buys a tier; keeping the
+     habits they marked required is what releases anything above
+     Resilient Wolf. */
+  const grantedLevel = getGrantedLevel({
+    workoutCompletions,
+    wellnessCompletions,
+    habits,
+    habitCheckins,
+  });
+  const heldBack = getHeldBack({
+    grantedLevel,
+    workoutCompletions,
+    wellnessCompletions,
+    habitCheckins,
+  });
 
   /* Removes the record of a run, not the workout itself. The workout
      lives in Saved and is untouched. */
@@ -137,12 +162,17 @@ function Dashboard({ isLoggedIn }) {
     <main className="dashboard">
       <section className="dashboard__beast" data-tour="beast">
         <img
-          src={progress.level.image}
-          alt={progress.level.name}
+          src={grantedLevel.image}
+          alt={grantedLevel.name}
           className="dashboard__beast-art"
         />
-        <h2 className="dashboard__beast-name">{progress.level.name}</h2>
-        {progress.next && (
+        <h2 className="dashboard__beast-name">{grantedLevel.name}</h2>
+        {heldBack ? (
+          <p className="dashboard__held">
+            You have the {BRAND.pointsLabel} for {heldBack.name}. It unlocks
+            when every habit you marked required is on track.
+          </p>
+        ) : progress.next && (
           <p className="dashboard__beast-next">
             {progress.max - progress.current} {BRAND.pointsLabel} to{" "}
             {progress.next.name}

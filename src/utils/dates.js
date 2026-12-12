@@ -105,3 +105,31 @@ export function streakFrom(checkedKeys) {
   }
   return streak;
 }
+
+/** The n day keys ending at (and including) `endKey`, oldest first. */
+export function windowEndingAt(endKey, n) {
+  const [y, m, d] = endKey.split("-").map(Number);
+  const keys = [];
+  for (let i = n - 1; i >= 0; i -= 1) {
+    const cursor = new Date(y, m - 1, d);
+    cursor.setDate(cursor.getDate() - i);
+    keys.push(toDateKey(cursor));
+  }
+  return keys;
+}
+
+/** Every day key from `startKey` to `endKey` inclusive, oldest first. */
+export function dayKeysBetween(startKey, endKey) {
+  const [sy, sm, sd] = startKey.split("-").map(Number);
+  const cursor = new Date(sy, sm - 1, sd);
+  const keys = [];
+  /* Bounded so a bad or ancient start date cannot spin here. Two years
+     is far more history than any tier replay needs. */
+  for (let i = 0; i < 730; i += 1) {
+    const key = toDateKey(cursor);
+    keys.push(key);
+    if (key >= endKey) break;
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return keys;
+}

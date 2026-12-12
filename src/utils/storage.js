@@ -102,11 +102,22 @@ export function getHabits() {
   }).then(checkResponse);
 }
 
-export function createHabit({ name, icon }) {
+export function createHabit({ name, icon, required = false, timesPerWeek = 7 }) {
   return fetch(`${BASE_URL}/habits`, {
     method: "POST",
     headers: authHeaders(),
-    body: JSON.stringify({ name, icon }),
+    body: JSON.stringify({ name, icon, required, timesPerWeek }),
+  }).then(checkResponse);
+}
+
+/* Changes what a habit asks of you without touching its history. The
+   ticks belong to the habit, not to the standard it was held to when
+   they were made. */
+export function updateHabit(id, updates) {
+  return fetch(`${BASE_URL}/habits/${id}`, {
+    method: "PATCH",
+    headers: authHeaders(),
+    body: JSON.stringify(updates),
   }).then(checkResponse);
 }
 
