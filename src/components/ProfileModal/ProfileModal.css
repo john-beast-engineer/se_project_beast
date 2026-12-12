@@ -1,0 +1,157 @@
+.profile {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(10, 10, 12, 0.82);
+}
+
+.profile__container {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
+  padding: 26px 24px 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg, 16px);
+}
+
+.profile__close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--color-text-dim);
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.profile__close:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.profile__title {
+  margin: 0 0 20px;
+  font-size: var(--font-size-large);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.profile__fields {
+  margin: 0 0 24px;
+}
+
+.profile__label {
+  margin: 0;
+  font-size: var(--font-size-xsmall);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.profile__value {
+  margin: 4px 0 16px;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  /* Long addresses must wrap rather than widen the dialog or clip. */
+  overflow-wrap: anywhere;
+}
+
+/* Walled off and visually quieter than the rest of the dialog. A
+   destructive action should not be the brightest thing on the screen,
+   and it should not sit flush with the profile fields as though it
+   were one of them. */
+.profile__danger {
+  padding: 16px 16px 14px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-danger);
+  border-radius: var(--radius-md);
+}
+
+.profile__danger-note {
+  margin: 0 0 12px;
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  color: var(--color-text-dim);
+}
+
+.profile__danger-btn {
+  padding: 9px 16px;
+  background: transparent;
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  color: var(--color-danger);
+  font-family: inherit;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    color var(--transition-fast);
+}
+
+@media (hover: hover) {
+  .profile__danger-btn:not(:disabled):hover {
+    background: var(--color-danger);
+    color: #ffffff;
+  }
+}
+
+.profile__danger-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.profile__confirm-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 12px;
+  padding: 10px 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  letter-spacing: 0.08em;
+}
+
+.profile__confirm-input:focus {
+  outline: none;
+  border-color: var(--color-danger);
+}
+
+.profile__danger-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.profile__cancel-btn {
+  padding: 9px 16px;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-small);
+  cursor: pointer;
+}
+
+.profile__error {
+  margin: 0 0 12px;
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  color: var(--color-danger);
+}

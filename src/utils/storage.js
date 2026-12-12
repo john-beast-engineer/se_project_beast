@@ -82,6 +82,18 @@ export function getWellnessCompletions() {
   }).then(checkResponse);
 }
 
+/* ---- Account ---- */
+
+/* Takes the signed-in account and every record it owns. The server
+   reads the id from the token, so there is nothing to pass here and
+   no way for this call to name somebody else. */
+export function deleteAccount() {
+  return fetch(`${BASE_URL}/users/me`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  }).then(checkResponse);
+}
+
 /* ---- Habits ---- */
 
 export function getHabits() {

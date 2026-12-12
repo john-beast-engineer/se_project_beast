@@ -1,11 +1,50 @@
 import { NavLink } from "react-router-dom";
-import { useContext } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { CurrentUserContext } from "../../contexts/CurrentUserContext.js";
-import { BRAND } from "../../config/brand.js"; // NEW
+import { BRAND } from "../../config/brand.js";
 import "./Header.css";
 
-function Header({ isLoggedIn, onLoginClick, onRegisterClick, onLogout }) {
+function Header({
+  isLoggedIn,
+  onLoginClick,
+  onRegisterClick,
+  onLogout,
+  onProfileClick,
+}) {
   const currentUser = useContext(CurrentUserContext);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  /* Close on an outside click or Escape. A menu that can only be shut
+     by hitting the same button again is the kind of thing that reads
+     as broken on a phone, where there is no cursor to show that the
+     rest of the screen is still live. */
+  useEffect(() => {
+    if (!isMenuOpen) return undefined;
+
+    const onPointerDown = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setIsMenuOpen(false);
+      }
+    };
+    const onKey = (e) => {
+      if (e.key === "Escape") setIsMenuOpen(false);
+    };
+
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("touchstart", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("touchstart", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [isMenuOpen]);
+
+  const choose = (action) => {
+    setIsMenuOpen(false);
+    action();
+  };
 
   return (
     <header className="header">
@@ -23,16 +62,45 @@ function Header({ isLoggedIn, onLoginClick, onRegisterClick, onLogout }) {
 
         <div className="header__auth">
           {isLoggedIn ? (
-            <>
+            <div className="header__menu-wrap" ref={menuRef}>
               <span className="header__username">{currentUser.name}</span>
+
               <button
                 type="button"
-                className="header__auth-btn"
-                onClick={onLogout}
+                className="header__menu-btn"
+                aria-label="Menu"
+                aria-haspopup="menu"
+                aria-expanded={isMenuOpen}
+                onClick={() => setIsMenuOpen((open) => !open)}
               >
-                Log Out
+                <span className="header__menu-bars" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
               </button>
-            </>
+
+              {isMenuOpen && (
+                <div className="header__menu" role="menu">
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="header__menu-item"
+                    onClick={() => choose(onProfileClick)}
+                  >
+                    Profile
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="header__menu-item"
+                    onClick={() => choose(onLogout)}
+                  >
+                    Log out
+                  </button>
+                </div>
+              )}
+            </div>
           ) : (
             <>
               <button

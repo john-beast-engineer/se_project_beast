@@ -9,6 +9,9 @@ import WellnessSection from "../WellnessSection/WellnessSection.jsx";
 import WellnessBrowse from "../WellnessBrowse/WellnessBrowse.jsx";
 import RegisterModal from "../RegisterModal/RegisterModal.jsx";
 import LoginModal from "../LoginModal/LoginModal.jsx";
+import ProfileModal from "../ProfileModal/ProfileModal.jsx";
+import { clearLocalAppData } from "../../utils/localData.js";
+import { deleteAccount } from "../../utils/storage.js";
 import BottomNav from "../BottomNav/BottomNav.jsx";
 import Habits from "../Habits/Habits.jsx";
 import Splash from "../Splash/Splash.jsx";
@@ -23,17 +26,21 @@ function App() {
   const [currentUser, setCurrentUser] = useState({});
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [activeModal, setActiveModal] = useState("");
-  const [isAuthChecking, setIsAuthChecking] = useState(true);
+  /* Seeded from whether a token exists at all. With no token there is
+     nothing to check, so starting this false lets the effect below
+     stay purely asynchronous instead of synchronously setting state on
+     mount and triggering a second render before anything is painted. */
+  const [isAuthChecking, setIsAuthChecking] = useState(() =>
+    Boolean(getToken()),
+  );
   const [authError, setAuthError] = useState("");
   const [registerError, setRegisterError] = useState("");
   const [workoutBeingEdited, setWorkoutBeingEdited] = useState(null);
 
   useEffect(() => {
     const token = getToken();
-    if (!token) {
-      setIsAuthChecking(false);
-      return;
-    }
+    if (!token) return;
+
     checkToken(token)
       .then((user) => {
         setCurrentUser(user);
@@ -80,7 +87,7 @@ function App() {
         setIsLoggedIn(true);
         handleCloseModal();
       })
-      .catch((err) => {
+      .catch(() => {
         setAuthError("Incorrect email or password.");
       });
   };
@@ -90,6 +97,17 @@ function App() {
     setIsLoggedIn(false);
     setCurrentUser({});
   };
+
+  /* Returns the promise so the modal can keep itself open and say so
+     if this fails. Local data goes only after the server confirms:
+     wiping first and then failing would leave someone with an intact
+     account and their notes gone. */
+  const handleDeleteAccount = () =>
+    deleteAccount().then(() => {
+      clearLocalAppData();
+      handleCloseModal();
+      handleLogout();
+    });
 
   return (
     <CurrentUserContext.Provider value={currentUser}>
@@ -108,6 +126,7 @@ function App() {
               onLoginClick={handleOpenLogin}
               onRegisterClick={handleOpenRegister}
               onLogout={handleLogout}
+              onProfileClick={() => setActiveModal("profile")}
             />
 
             <Routes>
@@ -184,6 +203,13 @@ function App() {
           onSwitchToLogin={handleOpenLogin}
           registerError={registerError}
         />
+        {activeModal === "profile" && (
+          <ProfileModal
+            user={currentUser}
+            onClose={handleCloseModal}
+            onDelete={handleDeleteAccount}
+          />
+        )}
         <LoginModal
           isOpen={activeModal === "login"}
           onClose={() => {
