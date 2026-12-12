@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import PacedBreathing from "../WellnessRunners/PacedBreathing.jsx";
 import WrittenPrompts from "../WellnessRunners/WrittenPrompts.jsx";
 import Sorter from "../WellnessRunners/Sorter.jsx";
@@ -7,6 +7,11 @@ import Picker from "../WellnessRunners/Picker.jsx";
 import Checklist from "../WellnessRunners/Checklist.jsx";
 import Countdown from "../WellnessRunners/Countdown.jsx";
 import SupportNote from "./SupportNote.jsx";
+import {
+  getWellnessEntries,
+  createWellnessEntry,
+  deleteWellnessEntry,
+} from "../../utils/storage.js";
 import "./WellnessModal.css";
 
 /* One runner per activity kind. Adding a kind means adding a row here
@@ -49,6 +54,30 @@ function WellnessModal({ activity, onClose, onComplete }) {
         : 0,
     );
 
+  /* Only the written activities keep anything. Fetching history for a
+     breathing timer would be a request that can never return a row. */
+  const keepsNotes = activity.kind === "written";
+  const [history, setHistory] = useState([]);
+
+  useEffect(() => {
+    if (!keepsNotes) return;
+    getWellnessEntries(activity.id).then(setHistory).catch(console.error);
+  }, [keepsNotes, activity.id]);
+
+  const saveEntry = (answers) =>
+    createWellnessEntry({
+      activityId: activity.id,
+      activityName: activity.name,
+      answers,
+    });
+
+  const removeEntry = (id) => {
+    if (!window.confirm("Delete this note? It can't be recovered.")) return;
+    deleteWellnessEntry(id)
+      .then(() => setHistory((current) => current.filter((e) => e._id !== id)))
+      .catch(console.error);
+  };
+
   const Runner = RUNNERS[activity.kind];
 
   return (
@@ -73,7 +102,17 @@ function WellnessModal({ activity, onClose, onComplete }) {
         <p className="wellness-modal__description">{activity.description}</p>
 
         {Runner ? (
-          <Runner config={activity.config} onComplete={finish} />
+          <Runner
+            config={activity.config}
+            onComplete={finish}
+            {...(keepsNotes
+              ? {
+                  history,
+                  onSaveEntry: saveEntry,
+                  onDeleteEntry: removeEntry,
+                }
+              : {})}
+          />
         ) : (
           <p className="wellness-modal__description">
             This one isn&apos;t built yet.

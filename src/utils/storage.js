@@ -82,6 +82,34 @@ export function getWellnessCompletions() {
   }).then(checkResponse);
 }
 
+/* ---- Wellness entries ----
+   What someone wrote during a written activity. Owner-scoped on the
+   server; there is no route here that could fetch anyone else's. */
+
+export function getWellnessEntries(activityId) {
+  const query = activityId
+    ? `?${new URLSearchParams({ activityId })}`
+    : "";
+  return fetch(`${BASE_URL}/wellness-entries${query}`, {
+    headers: authHeaders(),
+  }).then(checkResponse);
+}
+
+export function createWellnessEntry({ activityId, activityName, answers }) {
+  return fetch(`${BASE_URL}/wellness-entries`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ activityId, activityName, answers }),
+  }).then(checkResponse);
+}
+
+export function deleteWellnessEntry(id) {
+  return fetch(`${BASE_URL}/wellness-entries/${id}`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  }).then(checkResponse);
+}
+
 /* ---- Habits ---- */
 
 export function getHabits() {
