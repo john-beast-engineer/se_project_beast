@@ -8,10 +8,10 @@ import Checklist from "../WellnessRunners/Checklist.jsx";
 import Countdown from "../WellnessRunners/Countdown.jsx";
 import SupportNote from "./SupportNote.jsx";
 import {
-  getWellnessEntries,
-  createWellnessEntry,
-  deleteWellnessEntry,
-} from "../../utils/storage.js";
+  getWellnessNotes,
+  createWellnessNote,
+  deleteWellnessNote,
+} from "../../utils/wellnessNotes.js";
 import "./WellnessModal.css";
 
 /* One runner per activity kind. Adding a kind means adding a row here
@@ -54,18 +54,25 @@ function WellnessModal({ activity, onClose, onComplete }) {
         : 0,
     );
 
-  /* Only the written activities keep anything. Fetching history for a
-     breathing timer would be a request that can never return a row. */
+  /* Only the written activities keep anything, and only on this
+     device — see utils/wellnessNotes.js for why none of it goes to the
+     server. */
   const keepsNotes = activity.kind === "written";
   const [history, setHistory] = useState([]);
 
+  /* Written activities open on a choice screen — journal or type —
+     where nothing has been started yet. Every other kind puts you
+     straight into the activity, so the escape hatch is there from the
+     first frame. */
+  const [isEngaged, setIsEngaged] = useState(activity.kind !== "written");
+
   useEffect(() => {
     if (!keepsNotes) return;
-    getWellnessEntries(activity.id).then(setHistory).catch(console.error);
+    getWellnessNotes(activity.id).then(setHistory).catch(console.error);
   }, [keepsNotes, activity.id]);
 
   const saveEntry = (answers) =>
-    createWellnessEntry({
+    createWellnessNote({
       activityId: activity.id,
       activityName: activity.name,
       answers,
@@ -73,7 +80,7 @@ function WellnessModal({ activity, onClose, onComplete }) {
 
   const removeEntry = (id) => {
     if (!window.confirm("Delete this note? It can't be recovered.")) return;
-    deleteWellnessEntry(id)
+    deleteWellnessNote(activity.id, id)
       .then(() => setHistory((current) => current.filter((e) => e._id !== id)))
       .catch(console.error);
   };
@@ -110,6 +117,7 @@ function WellnessModal({ activity, onClose, onComplete }) {
                   history,
                   onSaveEntry: saveEntry,
                   onDeleteEntry: removeEntry,
+                  onEngaged: () => setIsEngaged(true),
                 }
               : {})}
           />
@@ -119,15 +127,17 @@ function WellnessModal({ activity, onClose, onComplete }) {
           </p>
         )}
 
-        {/* Always reachable, even partway through — the point is to be
-            able to stop and still have it count. */}
-        <button
-          className="wellness-modal__complete"
-          type="button"
-          onClick={finish}
-        >
-          Mark Complete
-        </button>
+        {/* Reachable at any point inside an activity — the point is to
+            be able to stop early and still have it count. */}
+        {isEngaged && (
+          <button
+            className="wellness-modal__complete"
+            type="button"
+            onClick={finish}
+          >
+            Mark Complete
+          </button>
+        )}
 
         {activity.needsSupport && <SupportNote />}
       </div>

@@ -511,3 +511,120 @@
   line-height: 1.5;
   color: var(--color-text-muted);
 }
+
+/* ---------- choosing journal or typing ---------- */
+
+.written__choice-prompt {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+.written__choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Full-width stacked cards rather than two side-by-side buttons: the
+   explanatory line under each title is the part that makes the choice
+   an informed one, and at phone width a two-column layout squeezes it
+   to four words a line. */
+.written__choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  text-align: left;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.1s ease;
+}
+
+.written__choice_primary {
+  border-color: var(--color-accent);
+  box-shadow: var(--glow-accent-sm);
+}
+
+@media (hover: hover) {
+  .written__choice:hover {
+    border-color: var(--color-accent);
+  }
+
+  .written__choice_primary:hover {
+    box-shadow: var(--glow-accent-md);
+  }
+}
+
+.written__choice:active {
+  transform: scale(0.99);
+}
+
+.written__choice-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+.written__choice-tag {
+  padding: 2px 8px;
+  background: var(--color-accent-wash);
+  border: 1px solid var(--color-accent);
+  border-radius: 999px;
+  font-size: var(--font-size-xsmall, 11px);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.written__choice-note {
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  color: var(--color-text-dim);
+}
+
+/* ---------- journal path ---------- */
+
+/* The question carries the screen on this path — there's no input to
+   draw the eye, so it gets the size a heading would. */
+.written__journal-label {
+  margin: 0;
+  font-size: var(--font-size-large, 20px);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-text);
+}
+
+.written__journal-hint {
+  margin: 0;
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--color-text-dim);
+}
+
+.written__journal-done {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: 1.45;
+  color: var(--color-text);
+}
+
+.written__device-note {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-text-dim);
+}

@@ -2,15 +2,40 @@ import { useState } from "react";
 import { formatRelativeDay } from "../../utils/dates.js";
 import "./runners.css";
 
-/* One prompt at a time rather than a wall of boxes. A form with five
-   textareas visible at once reads as homework; one question with a
-   Next button is something you answer.
+/* Two ways through a written tool, and the paper one is the default
+   recommendation rather than the fallback.
 
-   What you wrote before is available but folded away. Seeing last
-   month's chain analysis while writing this one is useful; being
-   shown it unasked, before you've written a word, is not. */
-function WrittenPrompts({ config, history = [], onSaveEntry, onDeleteEntry, onComplete }) {
+   Handwriting is the better instrument for this work — it's slower
+   than typing, which is the point: cognitive restructuring depends on
+   staying with a sentence long enough to disagree with it. A physical
+   journal also outlives the app, survives a cleared browser, and is
+   readable six months from now when the useful move is to look back at
+   what you believed in a bad week.
+
+   So "Use my journal" shows the prompts one at a time with nowhere to
+   type, and the app keeps nothing. "Type it here" is for the times you
+   don't have a notebook on you; it saves to the device only and says
+   so plainly. Both earn the same credit — the tool is the thinking,
+   not the transcript. */
+function WrittenPrompts({
+  config,
+  history = [],
+  onSaveEntry,
+  onDeleteEntry,
+  onComplete,
+  onEngaged,
+}) {
   const { prompts, closing } = config;
+  const [mode, setMode] = useState(null);
+
+  /* The modal hides its "Mark Complete" escape hatch until a path is
+     picked. Before that there is nothing to have completed, and
+     offering credit on the choice screen makes skipping the obvious
+     move. */
+  const choosePath = (picked) => {
+    setMode(picked);
+    onEngaged?.();
+  };
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [isReviewing, setIsReviewing] = useState(false);
@@ -31,10 +56,11 @@ function WrittenPrompts({ config, history = [], onSaveEntry, onDeleteEntry, onCo
     else setIndex((i) => i + 1);
   };
 
-  /* Saving must never block finishing. If the request fails the user
-     still gets credit for the activity and is told the note didn't
-     save — losing the completion too would be punishing them twice
-     for a bad connection. */
+  const back = () => setIndex((i) => i - 1);
+
+  /* Saving must never block finishing. If the write fails the user
+     still gets credit and is told the note didn't save — losing the
+     completion too would punish them twice for a full device. */
   const finish = () => {
     if (!hasWritten || !onSaveEntry) {
       onComplete();
@@ -55,6 +81,125 @@ function WrittenPrompts({ config, history = [], onSaveEntry, onDeleteEntry, onCo
         setSaveFailed(true);
       });
   };
+
+  /* ---------- choosing a path ---------- */
+
+  if (mode === null) {
+    return (
+      <div className="runner">
+        <p className="written__choice-prompt">
+          {prompts.length} questions. How do you want to work through them?
+        </p>
+
+        <div className="written__choices">
+          <button
+            className="written__choice written__choice_primary"
+            type="button"
+            onClick={() => choosePath("journal")}
+          >
+            <span className="written__choice-title">
+              In my journal
+              <span className="written__choice-tag">recommended</span>
+            </span>
+            <span className="written__choice-note">
+              Grab a pen and paper. I&apos;ll show you one question at a
+              time — you write the answers by hand. Nothing is typed or
+              stored here.
+            </span>
+          </button>
+
+          <button
+            className="written__choice"
+            type="button"
+            onClick={() => choosePath("type")}
+          >
+            <span className="written__choice-title">Type it here</span>
+            <span className="written__choice-note">
+              For when you don&apos;t have a notebook on you. Saved to this
+              device only — clearing your browser data erases it.
+            </span>
+          </button>
+        </div>
+
+        <p className="runner__meta">Either way it counts the same.</p>
+      </div>
+    );
+  }
+
+  /* ---------- journal path: prompts only, nothing to type ---------- */
+
+  if (mode === "journal") {
+    if (isReviewing) {
+      return (
+        <div className="runner">
+          <p className="written__journal-done">
+            That&apos;s all {prompts.length}. Finish the last answer in your
+            journal before you close this.
+          </p>
+
+          {closing && <p className="runner__closing">{closing}</p>}
+
+          <div className="runner__actions">
+            <button
+              className="runner__btn"
+              type="button"
+              onClick={() => setIsReviewing(false)}
+            >
+              Back
+            </button>
+            <button
+              className="runner__btn runner__btn_primary"
+              type="button"
+              onClick={onComplete}
+            >
+              Done
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="runner">
+        <div className="runner__progress" aria-hidden="true">
+          {prompts.map((p, i) => (
+            <span
+              key={p.id}
+              className={`runner__pip ${i <= index ? "runner__pip_on" : ""}`}
+            />
+          ))}
+        </div>
+
+        <p className="written__journal-label">{prompt.label}</p>
+        {prompt.placeholder && (
+          <p className="written__journal-hint">
+            For example: {prompt.placeholder}
+          </p>
+        )}
+
+        <div className="runner__actions">
+          {index > 0 && (
+            <button className="runner__btn" type="button" onClick={back}>
+              Back
+            </button>
+          )}
+          <button
+            className="runner__btn runner__btn_primary"
+            type="button"
+            onClick={next}
+          >
+            {isLast ? "Done writing" : "Next"}
+          </button>
+        </div>
+
+        <p className="runner__meta">
+          Question {index + 1} of {prompts.length}
+        </p>
+      </div>
+    );
+  }
+
+  /* ---------- typed path ---------- */
 
   const historyBlock = history.length > 0 && (
     <div className="written__history">
@@ -122,8 +267,9 @@ function WrittenPrompts({ config, history = [], onSaveEntry, onDeleteEntry, onCo
 
         {saveFailed && (
           <p className="written__save-warning">
-            Couldn&apos;t save this note — you may be offline. Finishing still
-            counts; copy anything you want to keep first.
+            This device wouldn&apos;t store the note — it may be out of space,
+            or in private browsing. Finishing still counts; copy anything you
+            want to keep first.
           </p>
         )}
 
@@ -183,11 +329,7 @@ function WrittenPrompts({ config, history = [], onSaveEntry, onDeleteEntry, onCo
 
       <div className="runner__actions">
         {index > 0 && (
-          <button
-            className="runner__btn"
-            type="button"
-            onClick={() => setIndex((i) => i - 1)}
-          >
+          <button className="runner__btn" type="button" onClick={back}>
             Back
           </button>
         )}
@@ -199,6 +341,8 @@ function WrittenPrompts({ config, history = [], onSaveEntry, onDeleteEntry, onCo
           {isLast ? "Review" : "Next"}
         </button>
       </div>
+
+      <p className="written__device-note">Stays on this device.</p>
     </div>
   );
 }
