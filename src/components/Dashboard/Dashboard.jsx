@@ -5,6 +5,7 @@ import RatioChart from "../RatioChart/RatioChart.jsx";
 import CompletionModal from "../CompletionModal/CompletionModal.jsx";
 import HabitRatio from "../HabitRatio/HabitRatio.jsx";
 import Tour from "../Tour/Tour.jsx";
+import LevelUp from "../LevelUp/LevelUp.jsx";
 import {
   getWorkoutCompletions,
   deleteWorkoutCompletion,
@@ -13,7 +14,8 @@ import {
   getHabitCheckins,
 } from "../../utils/storage.js";
 import { findActivityById } from "../../utils/wellnessActivities.js";
-import { calculateXp, getProgress, formatDuration } from "../../utils/xp.js";
+import { calculateXp, getLevel, getProgress, formatDuration } from "../../utils/xp.js";
+import { recordTierAndDetectPromotion } from "../../utils/levelUp.js";
 import { formatShortDate } from "../../utils/dates.js";
 import { BRAND } from "../../config/brand.js";
 import "./Dashboard.css";
@@ -30,26 +32,51 @@ function Dashboard({ isLoggedIn }) {
   const [habitCheckins, setHabitCheckins] = useState([]);
   const [selectedCompletion, setSelectedCompletion] = useState(null);
   const [isTourOpen, setIsTourOpen] = useState(false);
+  const [celebration, setCelebration] = useState(null);
 
   useEffect(() => {
-    if (!isLoggedIn) return;
+    if (!isLoggedIn) return undefined;
 
-    getWorkoutCompletions()
-      .then((data) => {
-        setWorkoutCompletions(data);
-        /* Only once the real numbers are in — a tour that opens on an
-           empty dashboard would point at a 0/560 bar and the wrong
-           beast. */
+    let cancelled = false;
+
+    /* Settled together rather than as four independent chains, because
+       the tier check below is only meaningful once every count is in.
+       Run against a half-loaded dashboard it reads tier 0 for
+       everybody and then "promotes" each returning user back to the
+       tier they already had, on every single visit.
+
+       This also fixes the tour, which used to open the moment workouts
+       landed and so could point at an XP bar still missing its
+       wellness and habit totals. */
+    Promise.all([
+      getWorkoutCompletions().catch(() => []),
+      getWellnessCompletions().catch(() => []),
+      getHabits().catch(() => []),
+      getHabitCheckins().catch(() => []),
+    ])
+      .then(([workouts, wellness, habitList, checkins]) => {
+        if (cancelled) return;
+
+        setWorkoutCompletions(workouts);
+        setWellnessCompletions(wellness);
+        setHabits(habitList);
+        setHabitCheckins(checkins);
+
+        const level = getLevel(
+          calculateXp(workouts.length, wellness.length, checkins.length),
+        );
+        const promoted = recordTierAndDetectPromotion(level.id);
+        if (promoted) setCelebration(promoted);
+
+        /* Every tick counts toward XP, so habit check-ins are fetched
+           whole rather than windowed. */
         if (!localStorage.getItem(TOUR_SEEN_KEY)) setIsTourOpen(true);
       })
       .catch(console.error);
 
-    getWellnessCompletions().then(setWellnessCompletions).catch(console.error);
-
-    getHabits().then(setHabits).catch(console.error);
-
-    /* Every tick, not a window: the XP total needs all of them. */
-    getHabitCheckins().then(setHabitCheckins).catch(console.error);
+    return () => {
+      cancelled = true;
+    };
   }, [isLoggedIn]);
 
   /* XP is counted off completion records, so repeating a workout earns
@@ -282,6 +309,10 @@ function Dashboard({ isLoggedIn }) {
       )}
 
       {isTourOpen && <Tour steps={tourSteps} onFinish={closeTour} />}
+
+      {celebration && (
+        <LevelUp level={celebration} onClose={() => setCelebration(null)} />
+      )}
     </main>
   );
 }
