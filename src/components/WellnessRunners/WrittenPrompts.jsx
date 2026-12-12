@@ -103,7 +103,7 @@ function WrittenPrompts({
             </span>
             <span className="written__choice-note">
               Grab a pen and paper. I&apos;ll show you one question at a
-              time — you write the answers by hand. Nothing is typed or
+              time and you write the answers by hand. Nothing is typed or
               stored here.
             </span>
           </button>
@@ -116,7 +116,7 @@ function WrittenPrompts({
             <span className="written__choice-title">Type it here</span>
             <span className="written__choice-note">
               For when you don&apos;t have a notebook on you. Saved to this
-              device only — clearing your browser data erases it.
+              device only. Clearing your browser data erases it.
             </span>
           </button>
         </div>
@@ -267,9 +267,9 @@ function WrittenPrompts({
 
         {saveFailed && (
           <p className="written__save-warning">
-            This device wouldn&apos;t store the note — it may be out of space,
-            or in private browsing. Finishing still counts; copy anything you
-            want to keep first.
+            This device wouldn&apos;t store the note. It may be out of space,
+            or in private browsing. Finishing still counts, so copy anything
+            you want to keep first.
           </p>
         )}
 

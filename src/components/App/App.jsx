@@ -10,7 +10,8 @@ import WellnessBrowse from "../WellnessBrowse/WellnessBrowse.jsx";
 import RegisterModal from "../RegisterModal/RegisterModal.jsx";
 import LoginModal from "../LoginModal/LoginModal.jsx";
 import ProfileModal from "../ProfileModal/ProfileModal.jsx";
-import { clearLocalAppData } from "../../utils/localData.js";
+import Welcome from "../Welcome/Welcome.jsx";
+import { clearLocalAppData, TOUR_SEEN_KEY } from "../../utils/localData.js";
 import { deleteAccount } from "../../utils/storage.js";
 import BottomNav from "../BottomNav/BottomNav.jsx";
 import Habits from "../Habits/Habits.jsx";
@@ -36,6 +37,7 @@ function App() {
   const [authError, setAuthError] = useState("");
   const [registerError, setRegisterError] = useState("");
   const [workoutBeingEdited, setWorkoutBeingEdited] = useState(null);
+  const [justRegistered, setJustRegistered] = useState(false);
 
   useEffect(() => {
     const token = getToken();
@@ -66,6 +68,12 @@ function App() {
     setRegisterError("");
     register({ name, email, password })
       .then(() => handleLogin({ email, password }))
+      .then((signedIn) => {
+        /* Only if the sign-in that follows registration actually
+           succeeded. Showing a welcome screen to somebody who is not
+           logged in would strand them on it. */
+        if (signedIn) setJustRegistered(true);
+      })
       .catch((err) => {
         if (String(err).includes("409")) {
           setRegisterError("That email is already registered.");
@@ -75,9 +83,11 @@ function App() {
       });
   };
 
+  /* Resolves to whether the sign-in succeeded, so registration can
+     chain on it. Existing callers ignore the value. */
   const handleLogin = ({ email, password }) => {
     setAuthError("");
-    login({ email, password })
+    return login({ email, password })
       .then((res) => {
         setToken(res.token);
         return checkToken(res.token);
@@ -86,9 +96,11 @@ function App() {
         setCurrentUser(user);
         setIsLoggedIn(true);
         handleCloseModal();
+        return true;
       })
       .catch(() => {
         setAuthError("Incorrect email or password.");
+        return false;
       });
   };
 
@@ -96,6 +108,16 @@ function App() {
     removeToken();
     setIsLoggedIn(false);
     setCurrentUser({});
+    setJustRegistered(false);
+  };
+
+  /* The tour is no longer forced on arrival. Taking the offer here
+     simply leaves the seen flag unset, so the dashboard's existing
+     first-visit check opens it; declining sets the flag now. The
+     dashboard needed no change for either. */
+  const handleFinishWelcome = (wantsTour) => {
+    if (!wantsTour) localStorage.setItem(TOUR_SEEN_KEY, "1");
+    setJustRegistered(false);
   };
 
   /* Returns the promise so the modal can keep itself open and say so
@@ -119,6 +141,8 @@ function App() {
             onRegisterClick={handleOpenRegister}
             authError={authError}
           />
+        ) : justRegistered ? (
+          <Welcome user={currentUser} onContinue={handleFinishWelcome} />
         ) : (
           <>
             <Header

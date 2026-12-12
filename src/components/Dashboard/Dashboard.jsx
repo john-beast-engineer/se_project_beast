@@ -16,14 +16,12 @@ import {
 import { findActivityById } from "../../utils/wellnessActivities.js";
 import { calculateXp, getLevel, getProgress, formatDuration } from "../../utils/xp.js";
 import { recordTierAndDetectPromotion } from "../../utils/levelUp.js";
+import { TOUR_SEEN_KEY } from "../../utils/localData.js";
 import { formatShortDate } from "../../utils/dates.js";
 import { BRAND } from "../../config/brand.js";
 import "./Dashboard.css";
 
-/* Per-browser, not per-account: the tour is about learning the screen,
-   and someone who has seen it on their phone has still not seen it on
-   a laptop where the layout is three columns instead of one. */
-const TOUR_SEEN_KEY = "beast.tourSeen";
+
 
 function Dashboard({ isLoggedIn }) {
   const [workoutCompletions, setWorkoutCompletions] = useState([]);

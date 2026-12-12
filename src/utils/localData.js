@@ -3,6 +3,11 @@
    notes they typed into a written wellness tool. */
 const PREFIX = "beast.";
 
+/* Per browser, not per account: the tour is about learning the screen,
+   and someone who has seen it on their phone has still not seen it on
+   a laptop where the layout is three columns instead of one. */
+export const TOUR_SEEN_KEY = "beast.tourSeen";
+
 /* Wipe all of it. Called when an account is deleted, and only then.
 
    Logging out deliberately does not do this. The same person logging
