@@ -34,7 +34,9 @@ export const STRUGGLES = [
     id: "water",
     group: "food",
     prompt: "I don't drink enough water",
-    habit: { name: "Drink water", icon: "water", timesPerWeek: 7 },
+    /* Eight cups, not half your body weight in ounces. The app gives
+       one number and this is it, so a client never meets two. */
+    habit: { name: "Drink 8 cups of water", icon: "water", timesPerWeek: 7 },
   },
   {
     id: "moving",
