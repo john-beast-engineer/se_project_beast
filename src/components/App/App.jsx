@@ -259,7 +259,7 @@ function App() {
                     isLoggedIn={isLoggedIn}
                     isAuthChecking={isAuthChecking}
                   >
-                    <Habits />
+                    <Habits onBuildHabits={openSurvey} />
                   </ProtectedRoute>
                 }
               />

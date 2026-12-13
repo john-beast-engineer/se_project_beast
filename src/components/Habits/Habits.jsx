@@ -36,8 +36,13 @@ const CADENCE_OPTIONS = [
   { value: 1, label: "Once a week" },
 ];
 
-function Habits() {
+function Habits({ onBuildHabits }) {
   const [habits, setHabits] = useState([]);
+  /* Tracked properly rather than inferred from an empty list. Habits
+     are optional, so having none is a real and permanent state, and
+     reading it as "still loading" left those users watching a spinner
+     message that would never resolve. */
+  const [isLoadingHabits, setIsLoadingHabits] = useState(true);
   const [checkins, setCheckins] = useState([]);
   const [isAdding, setIsAdding] = useState(false);
   const [newName, setNewName] = useState("");
@@ -49,7 +54,10 @@ function Habits() {
   const today = days[days.length - 1];
 
   useEffect(() => {
-    getHabits().then(setHabits).catch(console.error);
+    getHabits()
+      .then(setHabits)
+      .catch(console.error)
+      .finally(() => setIsLoadingHabits(false));
     getHabitCheckins(days[0], today).then(setCheckins).catch(console.error);
   }, [days, today]);
 
@@ -191,11 +199,13 @@ function Habits() {
         <div className="habits__intro">
           <h2 className="habits__title">Daily habits</h2>
           <p className="habits__sub">
-            {habits.length === 0
+            {isLoadingHabits
               ? "Loading your habits…"
-              : doneToday === habits.length
-                ? "All four kept. That's the day."
-                : `${habits.length - doneToday} left today.`}
+              : habits.length === 0
+                ? "Nothing tracked yet, and that's allowed."
+                : doneToday === habits.length
+                  ? `All ${habits.length} kept. That's the day.`
+                  : `${habits.length - doneToday} left today.`}
           </p>
         </div>
       </header>
@@ -420,6 +430,31 @@ function Habits() {
         >
           + New habit
         </button>
+      )}
+
+      {/* Offered here rather than only buried in Profile, because this
+          is the page you are on when you do not know what to track.
+          Louder with an empty list, where it is the answer to the
+          blank screen, and quiet once there is something on it. */}
+      {onBuildHabits && !isAdding && (
+        <div
+          className={`habits__suggest ${
+            habits.length === 0 ? "habits__suggest_empty" : ""
+          }`}
+        >
+          <p className="habits__suggest-note">
+            {habits.length === 0
+              ? "Not sure what to track? Answer a few questions about what you're finding hard and I'll suggest some."
+              : "Things changed? Answer a few questions and I'll suggest habits for what's hard now."}
+          </p>
+          <button
+            className="habits__suggest-btn"
+            type="button"
+            onClick={onBuildHabits}
+          >
+            Suggest habits for me
+          </button>
+        </div>
       )}
     </main>
   );

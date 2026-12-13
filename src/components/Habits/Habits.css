@@ -485,3 +485,47 @@
   line-height: 1.4;
   color: var(--color-text-dim);
 }
+
+/* ---- Questionnaire prompt ---- */
+
+.habits__suggest {
+  margin-top: 18px;
+  padding: 14px 16px;
+  background: var(--color-surface-raised);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  text-align: center;
+}
+
+/* With nothing on the list this is the answer to a blank screen, so
+   it gets the accent and the room. With habits already there it is a
+   footnote and should stay one. */
+.habits__suggest_empty {
+  margin-top: 8px;
+  border-style: solid;
+  border-color: var(--color-accent);
+  box-shadow: var(--glow-accent-sm);
+}
+
+.habits__suggest-note {
+  margin: 0 0 12px;
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  color: var(--color-text-dim);
+}
+
+.habits__suggest-btn {
+  padding: 9px 18px;
+  background: transparent;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-small);
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+@media (hover: hover) {
+  .habits__suggest-btn:hover { background: var(--color-accent-fill); }
+}
