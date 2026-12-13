@@ -215,12 +215,10 @@ function Habits({ onBuildHabits }) {
           bug, however well it is explained somewhere else. */}
       {requiredStatus.length === 0 ? (
         <p className="habits__gate">
-          Habits are optional. You never have to track one, and skipping this
-          tab only means a little more training instead. A{" "}
+          Add new activities that you&apos;d like to become habits. A{" "}
           <strong>Required</strong> habit is worth {XP_PER_REQUIRED_HABIT}{" "}
-          {BRAND.pointsLabel} instead of {XP_PER_HABIT}, so it can rank you up
-          faster. It can also hold you back: let it slide and you stay at{" "}
-          {gateTier.name}.
+          {BRAND.pointsLabel} instead of {XP_PER_HABIT}, but like Workouts and
+          Wellness it can keep you from ranking up if you don&apos;t do it.
         </p>
       ) : offTrack.length === 0 ? (
         <p className="habits__gate habits__gate_on">
