@@ -1,4 +1,4 @@
-import { LEVELS, calculateXp, getLevel, habitPointsFor } from "./xp.js";
+import { LEVELS, categoryXp, getLevelByCategories } from "./xp.js";
 import { makeComplianceChecker } from "./habitCompliance.js";
 import { toDateKey, dayKeysBetween } from "./dates.js";
 
@@ -36,12 +36,13 @@ export function getGrantedLevel({
   habitCheckins = [],
   today = toDateKey(),
 }) {
-  const earned = getLevel(
-    calculateXp(
-      workoutCompletions.length,
-      wellnessCompletions.length,
-      habitPointsFor(habits, habitCheckins),
-    ),
+  const earned = getLevelByCategories(
+    categoryXp({
+      workoutCount: workoutCompletions.length,
+      wellnessCount: wellnessCompletions.length,
+      habits,
+      habitCheckins,
+    }),
   );
   const earnedIndex = tierIndex(earned.id);
 
@@ -63,15 +64,16 @@ export function getGrantedLevel({
   let best = 0;
 
   dayKeysBetween(start, today).forEach((key) => {
-    const xpThatDay = calculateXp(
-      onOrBefore(workoutCompletions, key, "completedAt"),
-      onOrBefore(wellnessCompletions, key, "completedAt"),
-      habitPointsFor(
-        habits,
-        habitCheckins.filter((c) => c.date <= key),
-      ),
+    const earnedThatDay = tierIndex(
+      getLevelByCategories(
+        categoryXp({
+          workoutCount: onOrBefore(workoutCompletions, key, "completedAt"),
+          wellnessCount: onOrBefore(wellnessCompletions, key, "completedAt"),
+          habits,
+          habitCheckins: habitCheckins.filter((c) => c.date <= key),
+        }),
+      ).id,
     );
-    const earnedThatDay = tierIndex(getLevel(xpThatDay).id);
     const granted = isCompliant(key)
       ? earnedThatDay
       : Math.min(earnedThatDay, CAP_INDEX);
@@ -90,12 +92,13 @@ export function getHeldBack({
   habits = [],
   habitCheckins = [],
 }) {
-  const earned = getLevel(
-    calculateXp(
-      workoutCompletions.length,
-      wellnessCompletions.length,
-      habitPointsFor(habits, habitCheckins),
-    ),
+  const earned = getLevelByCategories(
+    categoryXp({
+      workoutCount: workoutCompletions.length,
+      wellnessCount: wellnessCompletions.length,
+      habits,
+      habitCheckins,
+    }),
   );
   if (tierIndex(earned.id) <= tierIndex(grantedLevel.id)) return null;
   return earned;

@@ -54,7 +54,7 @@ function Welcome({ user, onContinue }) {
         <p className="welcome__lede">
           You start as a <strong>{firstTier.name}</strong>. Everybody does.
           {nextTier
-            ? ` ${nextTier.name} is at ${nextTier.threshold.toLocaleString()} ${BRAND.pointsLabel}. Nobody hands you a tier. You log the work and the work moves you.`
+            ? ` ${nextTier.name} takes ${nextTier.needs.workouts / XP_PER_WORKOUT} workouts, ${nextTier.needs.wellness / XP_PER_WELLNESS} wellness sessions and ${nextTier.needs.habits} habit points. All three, not whichever is easiest.`
             : ""}
         </p>
 

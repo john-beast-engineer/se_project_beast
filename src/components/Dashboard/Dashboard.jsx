@@ -15,10 +15,10 @@ import {
 } from "../../utils/storage.js";
 import { findActivityById } from "../../utils/wellnessActivities.js";
 import {
-  calculateXp,
-  getProgress,
+  categoryXp,
+  countedXp,
+  getCategoryProgress,
   formatDuration,
-  habitPointsFor,
 } from "../../utils/xp.js";
 import { recordTierAndDetectPromotion } from "../../utils/levelUp.js";
 import { TOUR_SEEN_KEY } from "../../utils/localData.js";
@@ -93,22 +93,28 @@ function Dashboard({ isLoggedIn }) {
 
   /* XP is counted off completion records, so repeating a workout earns
      it again — the old boolean could only ever be worth 50 once. */
-  const xp = calculateXp(
-    workoutCompletions.length,
-    wellnessCompletions.length,
-    habitPointsFor(habits, habitCheckins),
-  );
-  const progress = getProgress(xp);
+  /* Kept apart rather than summed. A single total cannot tell "eight
+     workouts and nothing else" from a balanced month, and that is
+     exactly the distinction ranking now turns on. */
+  const pillars = categoryXp({
+    workoutCount: workoutCompletions.length,
+    wellnessCount: wellnessCompletions.length,
+    habits,
+    habitCheckins,
+  });
+  const xp = countedXp(pillars);
 
-  /* What the user actually holds. XP alone buys a tier; keeping the
-     habits they marked required is what releases anything above
-     Resilient Wolf. */
+  /* What the user actually holds. Filling the quotas buys a tier;
+     keeping the habits they marked required is what releases anything
+     above Resilient Wolf. Worked out before progress, because the
+     bars count from the tier held rather than the one earned. */
   const grantedLevel = getGrantedLevel({
     workoutCompletions,
     wellnessCompletions,
     habits,
     habitCheckins,
   });
+  const progress = getCategoryProgress(pillars, grantedLevel);
   const heldBack = getHeldBack({
     grantedLevel,
     workoutCompletions,
@@ -128,14 +134,14 @@ function Dashboard({ isLoggedIn }) {
     {
       target: "beast",
       title: "This is you",
-      body: `${progress.level.name} — the first of four. Every workout, wellness session and habit you log moves you up.`,
+      body: `${progress.level.name}, the first of four. Every workout, wellness session and habit you log moves you up.`,
     },
     {
       target: "xp",
       title: "Your climb",
       body: progress.next
-        ? `${progress.max - progress.current} ${BRAND.pointsLabel} to ${progress.next.name}. A workout is worth 50, a wellness activity 20, a habit 1.`
-        : "You're at the top tier. The bar stays full.",
+        ? `Three bars, one per pillar. ${progress.next.name} needs all three full, and points past a bar stop counting, so no single thing carries you.`
+        : "You're at the top tier. Every bar stays full.",
     },
     {
       target: "pillars",
@@ -178,15 +184,39 @@ function Dashboard({ isLoggedIn }) {
             You have the {BRAND.pointsLabel} for {heldBack.name}. It unlocks
             when every habit you marked required is on track.
           </p>
-        ) : progress.next && (
+        ) : progress.next ? (
           <p className="dashboard__beast-next">
-            {progress.max - progress.current} {BRAND.pointsLabel} to{" "}
-            {progress.next.name}
+            {progress.categories.filter((c) => c.isFull).length} of 3 filled
+            for {progress.next.name}
           </p>
-        )}
+        ) : null}
       </section>
-      <div data-tour="xp">
-        <XpBar current={progress.current} max={progress.max} />
+
+      {/* One bar per pillar. A single bar would read as "nearly there"
+          to somebody who has maxed two and not started the third,
+          which is the one state this needs to make obvious. */}
+      <div className="dashboard__pillars-progress" data-tour="xp">
+        <p className="dashboard__pillars-total">
+          <strong>{xp.toLocaleString()}</strong> {BRAND.pointsLabel}
+          {progress.next ? ` toward ${progress.next.name}` : " at the top tier"}
+        </p>
+
+        {progress.categories.map((c) => (
+          <div
+            key={c.key}
+            className={`dashboard__pillar ${c.isFull ? "dashboard__pillar_full" : ""}`}
+          >
+            <div className="dashboard__pillar-head">
+              <span className="dashboard__pillar-label">{c.label}</span>
+              <span className="dashboard__pillar-count">
+                {c.isFull
+                  ? "Done"
+                  : `${Math.round(c.have)} / ${c.need} ${BRAND.pointsLabel}`}
+              </span>
+            </div>
+            <XpBar current={c.current} max={c.max} showLabel={false} />
+          </div>
+        ))}
       </div>
 
       <nav className="dashboard__tiles" data-tour="pillars">

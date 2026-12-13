@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import HabitIcon from "../HabitIcon/HabitIcon.jsx";
 import { getAdminClients } from "../../utils/storage.js";
 import {
-  calculateXp,
-  getLevel,
+  countedXp,
+  getLevelByCategories,
+  XP_PER_WORKOUT,
+  XP_PER_WELLNESS,
   XP_PER_HABIT,
   XP_PER_REQUIRED_HABIT,
 } from "../../utils/xp.js";
@@ -81,13 +83,24 @@ function Admin({ currentUser }) {
               (habit.required ? XP_PER_REQUIRED_HABIT : XP_PER_HABIT),
           0,
         );
-        const xp = calculateXp(
-          client.workoutCount,
-          client.wellnessCount,
-          habitPoints,
-        );
+        /* Scored by quota, exactly as the client's own dashboard
+           does it, so a trainer never reads a tier the client cannot
+           see on their phone. */
+        const pillars = {
+          workouts: client.workoutCount * XP_PER_WORKOUT,
+          wellness: client.wellnessCount * XP_PER_WELLNESS,
+          habits: habitPoints,
+        };
 
-        return { client, habits, required, behind, xp, level: getLevel(xp) };
+        return {
+          client,
+          habits,
+          required,
+          behind,
+          pillars,
+          xp: countedXp(pillars),
+          level: getLevelByCategories(pillars),
+        };
       }),
     [clients, window7, window30],
   );

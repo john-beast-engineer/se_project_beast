@@ -1,13 +1,19 @@
 import "./XpBar.css";
 
-function XpBar({ current, max }) {
-  const percent = Math.min((current / max) * 100, 100); // clamp so it never exceeds 100
+/* showLabel is off wherever the caller already prints the numbers
+   beside the bar. Two copies of "30 / 70" stacked on top of each
+   other reads as a rendering fault rather than emphasis. */
+function XpBar({ current, max, showLabel = true }) {
+  const percent = max > 0 ? Math.min((current / max) * 100, 100) : 100;
 
   return (
     <div className="xp-bar">
-      <div className="xp-bar__fill" style={{ width: `${percent}%` }}>
-      </div>
-      <span className="xp-bar__label">{current} / {max} XP</span>
+      <div className="xp-bar__fill" style={{ width: `${percent}%` }} />
+      {showLabel && (
+        <span className="xp-bar__label">
+          {current} / {max} XP
+        </span>
+      )}
     </div>
   );
 }

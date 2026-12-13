@@ -61,6 +61,91 @@ export function calculateXp(
   );
 }
 
+export const CATEGORIES = ["workouts", "wellness", "habits"];
+
+export const CATEGORY_LABELS = {
+  workouts: "Workouts",
+  wellness: "Wellness",
+  habits: "Habits",
+};
+
+const TOP = LEVELS[LEVELS.length - 1];
+
+/* What each pillar is worth, kept apart instead of summed.
+
+   The sum is what the old single threshold compared against, and a
+   sum cannot tell "eight workouts and nothing else" from "eight
+   workouts, seven sessions and a month of habits". Ranking needs to
+   tell those apart, so the three stay separate all the way through. */
+export function categoryXp({
+  workoutCount = 0,
+  wellnessCount = 0,
+  habits = [],
+  habitCheckins = [],
+} = {}) {
+  return {
+    workouts: workoutCount * XP_PER_WORKOUT,
+    wellness: wellnessCount * XP_PER_WELLNESS,
+    habits: habitPointsFor(habits, habitCheckins),
+  };
+}
+
+/* The headline number. Capped at the top tier's quota in each pillar,
+   because points past a quota genuinely do not count and a total that
+   kept climbing would say otherwise. */
+export function countedXp(cat) {
+  return CATEGORIES.reduce(
+    (sum, key) => sum + Math.min(cat[key] ?? 0, TOP.needs[key]),
+    0,
+  );
+}
+
+/* The highest tier whose every quota is filled. One short pillar
+   holds the rank, however far ahead the other two are. */
+export function getLevelByCategories(cat) {
+  return [...LEVELS]
+    .reverse()
+    .find((level) => CATEGORIES.every((key) => (cat[key] ?? 0) >= level.needs[key]));
+}
+
+/* Per-pillar progress from the current tier to the next, which is the
+   only honest way to draw this: a single bar cannot show "done on
+   workouts, short on wellness", and that is the state the quotas
+   create. */
+export function getCategoryProgress(cat, fromLevel = null) {
+  /* fromLevel is the tier actually held, which can be lower than the
+     one the quotas have bought when the habit gate is holding it
+     back. Without it the bars count toward the tier after the earned
+     one, so a dashboard could show a wolf above a bar labelled
+     "toward Apex Elephant". */
+  const level = fromLevel ?? getLevelByCategories(cat);
+  const index = LEVELS.findIndex((l) => l.id === level.id);
+  const next = LEVELS[index + 1];
+
+  const categories = CATEGORIES.map((key) => {
+    const have = cat[key] ?? 0;
+    const from = level.needs[key];
+    const to = next ? next.needs[key] : level.needs[key];
+    const span = to - from;
+    const current = Math.max(0, Math.min(have, to) - from);
+    return {
+      key,
+      label: CATEGORY_LABELS[key],
+      current,
+      max: span,
+      have,
+      need: to,
+      isFull: have >= to,
+      percent: span > 0 ? (current / span) * 100 : 100,
+    };
+  });
+
+  /* null rather than undefined at the top tier, matching getProgress.
+     Two "no next level" values in one module is the kind of thing a
+     caller gets right once and wrong the second time. */
+  return { level, next: next ?? null, categories };
+}
+
 export function getLevel(xp) {
   // highest level whose threshold we've passed
   return [...LEVELS].reverse().find((level) => xp >= level.threshold);
