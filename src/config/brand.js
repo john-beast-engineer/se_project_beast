@@ -18,46 +18,49 @@ export const BRAND = {
   logo: { image: logoImage, alt: "BeTheBeast Logo", wordmark: null },
 
   pointsLabel: "XP",
-  /* Each tier is one four-week block of the ninety day programme, and
-     every block asks the same of you: eight workouts, seven wellness
-     sessions, seventy habit points.
+  /* Each tier is one four-week block of the ninety day programme.
 
-     needs is a quota per category, and it does two jobs at once.
-     Points past a quota stop counting, so no amount of one thing
-     carries you; and every quota has to be filled, so you cannot skip
-     a pillar. A habit-only grinder stalls at seventy however many
-     boxes they tick.
+     workouts and wellness carry hard minimums because they are the
+     training itself, and nothing should let somebody skip them.
+     Habits carry none. Someone who does not want to track water or a
+     bedtime should not be blocked by a tab they never asked for.
 
-     The totals are sized at the minimum pace of two workouts a week,
-     which is why four weeks is the floor rather than the schedule.
-     Train four times a week and the same block closes in two. */
+     The minimums fall short of the threshold on purpose, and that gap
+     is the whole mechanism. Habit points fill it, so keeping habits
+     closes a level at the four-week floor of two workouts a week.
+     Ignore habits and the same gap closes with two more workouts or
+     four more wellness sessions. Habits make it faster; they are
+     never the toll.
+
+     Credit is capped at the gap, so habits can accelerate a level but
+     can never carry somebody past a person who actually trained. */
   tiers: [
     {
       id: "wolverine",
       name: "Persistent Wolverine",
       threshold: 0,
-      needs: { workouts: 0, wellness: 0, habits: 0 },
+      needs: { workouts: 0, wellness: 0 },
       image: wolverine,
     },
     {
       id: "wolf",
       name: "Resilient Wolf",
       threshold: 610,
-      needs: { workouts: 400, wellness: 140, habits: 70 },
+      needs: { workouts: 400, wellness: 140 },
       image: wolf,
     },
     {
       id: "rhino",
       name: "Relentless Rhino",
       threshold: 1220,
-      needs: { workouts: 800, wellness: 280, habits: 140 },
+      needs: { workouts: 800, wellness: 280 },
       image: rhino,
     },
     {
       id: "elephant",
       name: "Apex Elephant",
       threshold: 1830,
-      needs: { workouts: 1200, wellness: 420, habits: 210 },
+      needs: { workouts: 1200, wellness: 420 },
       image: elephant,
     },
   ],

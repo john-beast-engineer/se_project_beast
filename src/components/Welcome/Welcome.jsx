@@ -3,7 +3,6 @@ import {
   XP_PER_WORKOUT,
   XP_PER_WELLNESS,
   XP_PER_HABIT,
-  XP_PER_REQUIRED_HABIT,
 } from "../../utils/xp.js";
 import "./Welcome.css";
 
@@ -35,7 +34,7 @@ function Welcome({ user, onContinue }) {
     },
     {
       title: "Set your habits and tick one",
-      detail: `Water, bedtime, journal, exercise. Worth ${XP_PER_REQUIRED_HABIT} each once you mark one required.`,
+      detail: `Optional. Keep them and you rank up sooner; skip them and you train a little more instead.`,
       xp: XP_PER_HABIT,
     },
   ];
@@ -54,7 +53,7 @@ function Welcome({ user, onContinue }) {
         <p className="welcome__lede">
           You start as a <strong>{firstTier.name}</strong>. Everybody does.
           {nextTier
-            ? ` ${nextTier.name} takes ${nextTier.needs.workouts / XP_PER_WORKOUT} workouts, ${nextTier.needs.wellness / XP_PER_WELLNESS} wellness sessions and ${nextTier.needs.habits} habit points. All three, not whichever is easiest.`
+            ? ` ${nextTier.name} takes at least ${nextTier.needs.workouts / XP_PER_WORKOUT} workouts and ${nextTier.needs.wellness / XP_PER_WELLNESS} wellness sessions. Habits are optional and get you there sooner.`
             : ""}
         </p>
 

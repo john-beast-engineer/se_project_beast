@@ -90,47 +90,64 @@ export function categoryXp({
   };
 }
 
-/* The headline number. Capped at the top tier's quota in each pillar,
-   because points past a quota genuinely do not count and a total that
-   kept climbing would say otherwise. */
+/* How much of a tier's requirement habit points may cover.
+
+   The minimums plus this gap are the threshold, so habits can close
+   a level at the minimum training pace and no further. Beyond the
+   gap they stop counting, which is what keeps a tier meaning the
+   same amount of training for everyone. */
+export function gapFor(level) {
+  return Math.max(0, level.threshold - level.needs.workouts - level.needs.wellness);
+}
+
+export function habitCreditFor(level, habitXp = 0) {
+  return Math.min(habitXp, gapFor(level));
+}
+
+/* The headline number, capped the same way so it never promises
+   progress the tiers will not honour. */
 export function countedXp(cat) {
-  return CATEGORIES.reduce(
-    (sum, key) => sum + Math.min(cat[key] ?? 0, TOP.needs[key]),
-    0,
+  return (
+    Math.min(cat.workouts ?? 0, TOP.needs.workouts) +
+    Math.min(cat.wellness ?? 0, TOP.needs.wellness) +
+    habitCreditFor(TOP, cat.habits ?? 0)
   );
 }
 
-/* The highest tier whose every quota is filled. One short pillar
-   holds the rank, however far ahead the other two are. */
-export function getLevelByCategories(cat) {
-  return [...LEVELS]
-    .reverse()
-    .find((level) => CATEGORIES.every((key) => (cat[key] ?? 0) >= level.needs[key]));
+/* Both minimums met, and the total reached once habits are credited
+   up to the gap. The minimums are what stop habits carrying anyone;
+   the gap is what lets them help. */
+export function qualifiesFor(level, cat) {
+  if ((cat.workouts ?? 0) < level.needs.workouts) return false;
+  if ((cat.wellness ?? 0) < level.needs.wellness) return false;
+  const total =
+    (cat.workouts ?? 0) + (cat.wellness ?? 0) + habitCreditFor(level, cat.habits ?? 0);
+  return total >= level.threshold;
 }
 
-/* Per-pillar progress from the current tier to the next, which is the
-   only honest way to draw this: a single bar cannot show "done on
-   workouts, short on wellness", and that is the state the quotas
-   create. */
+export function getLevelByCategories(cat) {
+  return [...LEVELS].reverse().find((level) => qualifiesFor(level, cat));
+}
+
+/* Two required bars and one optional one, plus the total.
+
+   Habits are shown as a bar rather than hidden because somebody who
+   keeps them should see them working. It is labelled optional
+   because somebody who does not should see, just as plainly, that
+   they are not being punished for it. */
 export function getCategoryProgress(cat, fromLevel = null) {
-  /* fromLevel is the tier actually held, which can be lower than the
-     one the quotas have bought when the habit gate is holding it
-     back. Without it the bars count toward the tier after the earned
-     one, so a dashboard could show a wolf above a bar labelled
-     "toward Apex Elephant". */
   const level = fromLevel ?? getLevelByCategories(cat);
   const index = LEVELS.findIndex((l) => l.id === level.id);
-  const next = LEVELS[index + 1];
+  const next = LEVELS[index + 1] ?? null;
+  const target = next ?? level;
 
-  const categories = CATEGORIES.map((key) => {
-    const have = cat[key] ?? 0;
-    const from = level.needs[key];
-    const to = next ? next.needs[key] : level.needs[key];
-    const span = to - from;
+  const bar = (key, have, from, to, optional = false) => {
+    const span = Math.max(0, to - from);
     const current = Math.max(0, Math.min(have, to) - from);
     return {
       key,
       label: CATEGORY_LABELS[key],
+      optional,
       current,
       max: span,
       have,
@@ -138,12 +155,26 @@ export function getCategoryProgress(cat, fromLevel = null) {
       isFull: have >= to,
       percent: span > 0 ? (current / span) * 100 : 100,
     };
-  });
+  };
 
-  /* null rather than undefined at the top tier, matching getProgress.
-     Two "no next level" values in one module is the kind of thing a
-     caller gets right once and wrong the second time. */
-  return { level, next: next ?? null, categories };
+  const credit = habitCreditFor(target, cat.habits ?? 0);
+  const total =
+    Math.min(cat.workouts ?? 0, target.needs.workouts) +
+    Math.min(cat.wellness ?? 0, target.needs.wellness) +
+    credit;
+
+  const categories = [
+    bar("workouts", cat.workouts ?? 0, level.needs.workouts, target.needs.workouts),
+    bar("wellness", cat.wellness ?? 0, level.needs.wellness, target.needs.wellness),
+    bar("habits", credit, 0, gapFor(target), true),
+  ];
+
+  /* What is still missing if habits are left out of it, so the
+     screen can say "or two more workouts" rather than implying the
+     habits tab is the only way through. */
+  const shortfall = Math.max(0, target.threshold - total);
+
+  return { level, next, categories, total, threshold: target.threshold, shortfall };
 }
 
 export function getLevel(xp) {

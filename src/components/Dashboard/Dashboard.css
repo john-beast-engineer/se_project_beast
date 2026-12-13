@@ -326,3 +326,19 @@
   font-size: var(--font-size-base);
   color: var(--color-text);
 }
+
+.dashboard__pillar-label {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+}
+
+/* Said out loud on the bar itself. Somebody who does not want to
+   track habits needs to see that this one is not holding them, not
+   work it out from the fact that it never turns red. */
+.dashboard__pillar-optional {
+  font-size: var(--font-size-xsmall);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}

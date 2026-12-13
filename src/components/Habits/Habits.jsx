@@ -205,10 +205,11 @@ function Habits() {
           bug, however well it is explained somewhere else. */}
       {requiredStatus.length === 0 ? (
         <p className="habits__gate">
-          You can keep these optional. A <strong>Required</strong> habit is
-          worth {XP_PER_REQUIRED_HABIT} {BRAND.pointsLabel} instead of{" "}
-          {XP_PER_HABIT}, so it can rank you up faster and feel more worth
-          doing. It can also hold you back: let it slide and you stay at{" "}
+          Habits are optional. You never have to track one, and skipping this
+          tab only means a little more training instead. A{" "}
+          <strong>Required</strong> habit is worth {XP_PER_REQUIRED_HABIT}{" "}
+          {BRAND.pointsLabel} instead of {XP_PER_HABIT}, so it can rank you up
+          faster. It can also hold you back: let it slide and you stay at{" "}
           {gateTier.name}.
         </p>
       ) : offTrack.length === 0 ? (

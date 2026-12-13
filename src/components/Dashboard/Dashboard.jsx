@@ -16,9 +16,9 @@ import {
 import { findActivityById } from "../../utils/wellnessActivities.js";
 import {
   categoryXp,
-  countedXp,
   getCategoryProgress,
   formatDuration,
+  XP_PER_WORKOUT,
 } from "../../utils/xp.js";
 import { recordTierAndDetectPromotion } from "../../utils/levelUp.js";
 import { TOUR_SEEN_KEY } from "../../utils/localData.js";
@@ -102,8 +102,6 @@ function Dashboard({ isLoggedIn }) {
     habits,
     habitCheckins,
   });
-  const xp = countedXp(pillars);
-
   /* What the user actually holds. Filling the quotas buys a tier;
      keeping the habits they marked required is what releases anything
      above Resilient Wolf. Worked out before progress, because the
@@ -140,7 +138,7 @@ function Dashboard({ isLoggedIn }) {
       target: "xp",
       title: "Your climb",
       body: progress.next
-        ? `Three bars, one per pillar. ${progress.next.name} needs all three full, and points past a bar stop counting, so no single thing carries you.`
+        ? `Workouts and wellness have minimums you have to meet. Habits are optional and count toward the rest, so keeping them gets you to ${progress.next.name} sooner.`
         : "You're at the top tier. Every bar stays full.",
     },
     {
@@ -186,8 +184,9 @@ function Dashboard({ isLoggedIn }) {
           </p>
         ) : progress.next ? (
           <p className="dashboard__beast-next">
-            {progress.categories.filter((c) => c.isFull).length} of 3 filled
-            for {progress.next.name}
+            {Math.round(progress.total).toLocaleString()} of{" "}
+            {progress.threshold.toLocaleString()} {BRAND.pointsLabel} toward{" "}
+            {progress.next.name}
           </p>
         ) : null}
       </section>
@@ -196,10 +195,16 @@ function Dashboard({ isLoggedIn }) {
           to somebody who has maxed two and not started the third,
           which is the one state this needs to make obvious. */}
       <div className="dashboard__pillars-progress" data-tour="xp">
-        <p className="dashboard__pillars-total">
-          <strong>{xp.toLocaleString()}</strong> {BRAND.pointsLabel}
-          {progress.next ? ` toward ${progress.next.name}` : " at the top tier"}
-        </p>
+        {/* Says what is left and that habits are not the only way to
+            find it, so nobody reads the optional bar as a toll. */}
+        {progress.next && progress.shortfall > 0 && (
+          <p className="dashboard__pillars-total">
+            {Math.round(progress.shortfall)} {BRAND.pointsLabel} to go. Habits
+            count toward it, or{" "}
+            {Math.ceil(progress.shortfall / XP_PER_WORKOUT)} more workout
+            {Math.ceil(progress.shortfall / XP_PER_WORKOUT) === 1 ? "" : "s"}.
+          </p>
+        )}
 
         {progress.categories.map((c) => (
           <div
@@ -207,7 +212,12 @@ function Dashboard({ isLoggedIn }) {
             className={`dashboard__pillar ${c.isFull ? "dashboard__pillar_full" : ""}`}
           >
             <div className="dashboard__pillar-head">
-              <span className="dashboard__pillar-label">{c.label}</span>
+              <span className="dashboard__pillar-label">
+                {c.label}
+                {c.optional && (
+                  <span className="dashboard__pillar-optional">optional</span>
+                )}
+              </span>
               <span className="dashboard__pillar-count">
                 {c.isFull
                   ? "Done"
