@@ -76,6 +76,16 @@ function RegisterModal({
           onChange={(e) => setPassword(e.target.value)}
         />
       </label>
+      {/* Placed above the button, not behind a link. Someone agreeing
+          to be coached should read what that means before they agree,
+          and a notice nobody opens is a notice nobody was given. */}
+      <p className="form-modal__notice">
+        Be The Beast is coached. Your trainer can see your workouts, your
+        wellness sessions, and the habits you set, including which days you
+        kept them. Anything you write inside a wellness tool stays on your
+        device and is never sent to us.
+      </p>
+
       {registerError && <p className="form-modal__error">{registerError}</p>}
     </ModalWithForm>
   );

@@ -99,3 +99,17 @@
   margin: 4px 0 0;
   text-align: center;
 }
+
+/* Quiet but readable. Shrinking this to fine print would defeat the
+   point of showing it: it is here to be read, not to be survivable in
+   a dispute. */
+.form-modal__notice {
+  margin: 4px 0 0;
+  padding: 11px 13px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  color: var(--color-text-dim);
+}
