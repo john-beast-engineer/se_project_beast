@@ -290,18 +290,48 @@
   font-size: var(--font-size-base);
 }
 
+/* A fixed six columns rather than flex-wrap. Wrapping made the
+   shape of the grid a function of the viewport: six per row on a
+   small phone, seven on a slightly wider one, which left the eighth
+   icon stranded on a row of its own. Six is what the narrowest
+   target fits, so every device gets the same two tidy rows. */
 .habits__icon-picker {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
+}
+
+/* A text control under the grid rather than a tile inside it. As a
+   tile it wrapped onto whichever row had room and looked like a
+   nineteenth icon; here it sits still at every width and says what
+   it does. */
+.habits__icon-more {
+  align-self: flex-start;
+  margin-top: -2px;
+  padding: 4px 2px;
+  background: none;
+  border: none;
+  color: var(--color-text-dim);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.habits__icon-more:hover {
+  color: var(--color-text);
 }
 
 .habits__icon-option {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 46px;
   background: var(--color-surface-raised);
   border: 1.5px solid transparent;
   border-radius: var(--radius-md);

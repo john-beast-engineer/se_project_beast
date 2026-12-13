@@ -7,7 +7,10 @@ import {
 import { GATE_AFTER_TIER_ID } from "../../utils/tierGate.js";
 import { BRAND } from "../../config/brand.js";
 import { XP_PER_HABIT, XP_PER_REQUIRED_HABIT } from "../../utils/xp.js";
-import { HABIT_ICON_KEYS } from "../../utils/habitIcons.js";
+import {
+  HABIT_ICON_KEYS,
+  PICKER_PREVIEW_COUNT,
+} from "../../utils/habitIcons.js";
 import {
   getHabits,
   createHabit,
@@ -47,6 +50,23 @@ function Habits({ onBuildHabits }) {
   const [isAdding, setIsAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [newIcon, setNewIcon] = useState("star");
+  const [iconsExpanded, setIconsExpanded] = useState(false);
+
+  /* The picker opens showing a handful and hides the rest behind
+     "+N". Whether the rest are showing is derived rather than
+     synced: if the chosen icon lives in the tail, the tail is open,
+     full stop. Pushing that into an effect would mean a render where
+     the active icon is not on screen, and the picker would look like
+     it had forgotten the selection. */
+  const previewKeys = HABIT_ICON_KEYS.slice(0, PICKER_PREVIEW_COUNT);
+  const showAllIcons = iconsExpanded || !previewKeys.includes(newIcon);
+  const shownIconKeys = showAllIcons ? HABIT_ICON_KEYS : previewKeys;
+  const hiddenIconCount = HABIT_ICON_KEYS.length - previewKeys.length;
+  /* No collapse control while the chosen icon is one of the hidden
+     ones: the only thing it could do is take the active icon off
+     screen, so the honest move is not to offer it. */
+  const showIconToggle =
+    hiddenIconCount > 0 && (!showAllIcons || previewKeys.includes(newIcon));
   const [newRequired, setNewRequired] = useState(false);
   const [newTimesPerWeek, setNewTimesPerWeek] = useState(7);
 
@@ -121,6 +141,7 @@ function Habits({ onBuildHabits }) {
         setHabits((current) => [...current, habit]);
         setNewName("");
         setNewIcon("star");
+        setIconsExpanded(false);
         setNewRequired(false);
         setNewTimesPerWeek(7);
         setIsAdding(false);
@@ -363,7 +384,7 @@ function Habits({ onBuildHabits }) {
             autoFocus
           />
           <div className="habits__icon-picker">
-            {HABIT_ICON_KEYS.map((key) => (
+            {shownIconKeys.map((key) => (
               <button
                 key={key}
                 type="button"
@@ -378,6 +399,16 @@ function Habits({ onBuildHabits }) {
               </button>
             ))}
           </div>
+          {showIconToggle && (
+            <button
+              type="button"
+              className="habits__icon-more"
+              aria-expanded={showAllIcons}
+              onClick={() => setIconsExpanded((v) => !v)}
+            >
+              {showAllIcons ? "Show fewer" : `Show ${hiddenIconCount} more`}
+            </button>
+          )}
           <label className="habits__required-field">
             <input
               type="checkbox"

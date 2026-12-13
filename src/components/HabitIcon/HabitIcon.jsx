@@ -74,6 +74,68 @@ const PATHS = {
   star: (
     <path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z" />
   ),
+  /* An SUV rather than a sedan: the tall greenhouse and the short
+     hood are what make it read as one at 21px. The belt line and the
+     pillar do most of the work — without them it is a loaf. */
+  car: (
+    <>
+      <path d="M3 16v-4l2.4-5a1.5 1.5 0 0 1 1.36-.86h10.48A1.5 1.5 0 0 1 18.6 7L21 12v4" />
+      <path d="M3 12h18M12 7.14V12" />
+      <circle cx="7.5" cy="16.6" r="1.9" />
+      <circle cx="16.5" cy="16.6" r="1.9" />
+      <path d="M3 16.6h1.6M9.4 16.6h5.2M18.4 16.6H21" />
+    </>
+  ),
+  /* Laundry and dry cleaning. Collared rather than a plain tee, so
+     it does not read as "clothes" in general. */
+  shirt: (
+    <>
+      <path d="M9 3.5 4.8 5.6a1 1 0 0 0-.52 1.07l.62 3.1a1 1 0 0 0 1.18.78l1.42-.35V20a.8.8 0 0 0 .8.8h7.4a.8.8 0 0 0 .8-.8v-9.8l1.42.35a1 1 0 0 0 1.18-.78l.62-3.1a1 1 0 0 0-.52-1.07L15 3.5" />
+      <path d="M9 3.5 12 7l3-3.5" />
+    </>
+  ),
+  money: (
+    <>
+      <path d="M12 3.2v17.6" />
+      <path d="M16.2 7.3c0-1.9-1.88-3.1-4.2-3.1s-4.2 1.2-4.2 3.1 1.88 2.9 4.2 3.5 4.2 1.6 4.2 3.5-1.88 3.1-4.2 3.1-4.2-1.2-4.2-3.1" />
+    </>
+  ),
+  sofa: (
+    <>
+      <path d="M6.2 11.5V8.1a1.8 1.8 0 0 1 1.8-1.8h8a1.8 1.8 0 0 1 1.8 1.8v3.4" />
+      <path d="M3.3 16.8v-3.4a1.95 1.95 0 1 1 3.9 0v1.3h9.6v-1.3a1.95 1.95 0 1 1 3.9 0v3.4Z" />
+      <path d="M5 16.8v1.9M19 16.8v1.9" />
+    </>
+  ),
+  /* A push mower is the hardest of these to read small. The signals
+     that carry it are the long swept handle and the grass underneath
+     — without the grass it is a hand cart, which is exactly what the
+     first attempt looked like. */
+  mower: (
+    <>
+      <path d="M21 4.2a1.8 1.8 0 0 0-2.6.25L15.3 8.3" />
+      <path d="M3 15.1v-3.1a1 1 0 0 1 1-1h6.8V9.2a1 1 0 0 1 1-1h2.6a1 1 0 0 1 1 1v5.9" />
+      <circle cx="5.7" cy="16.9" r="1.75" />
+      <circle cx="13" cy="16.9" r="1.75" />
+      <path d="M2.4 20.6h19.2" />
+    </>
+  ),
+  groceries: (
+    <>
+      <path d="M5.5 8.5h13l-1.06 11.1a1.2 1.2 0 0 1-1.2 1.08H7.76a1.2 1.2 0 0 1-1.2-1.08L5.5 8.5Z" />
+      <path d="M9 8.5V6.2a3 3 0 0 1 6 0v2.3" />
+    </>
+  ),
+  /* Upright rather than angled. A diagonal broom and a diagonal mop
+     are the same icon at this size; the flare and the bristle lines
+     are what separate them. */
+  broom: (
+    <>
+      <path d="M12 2.8v8.4" />
+      <path d="M8.4 11.2h7.2l1.48 5.6a1 1 0 0 1-.97 1.25H7.89a1 1 0 0 1-.97-1.25l1.48-5.6Z" />
+      <path d="M10.2 11.4 9.5 18.05M13.8 11.4l.7 6.65" />
+    </>
+  ),
 };
 
 function HabitIcon({ name, className = "" }) {
