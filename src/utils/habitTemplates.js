@@ -34,9 +34,11 @@ export const STRUGGLES = [
     id: "water",
     group: "food",
     prompt: "I don't drink enough water",
-    /* Eight cups, not half your body weight in ounces. The app gives
-       one number and this is it, so a client never meets two. */
-    habit: { name: "Drink 8 cups of water", icon: "water", timesPerWeek: 7 },
+    /* Eight cups, matching the wellness plan's own "8+" rather than
+       the book's half-your-body-weight-in-ounces. The plus is doing
+       work: this is the floor a beginner starts at, and the book's
+       number is where a client lands later. One target on screen. */
+    habit: { name: "Drink 8+ cups of water", icon: "water", timesPerWeek: 7 },
   },
   {
     id: "moving",
