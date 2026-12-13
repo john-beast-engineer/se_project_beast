@@ -1,0 +1,184 @@
+.checkin {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 24px 16px 96px;
+}
+
+.checkin__head { margin-bottom: 18px; }
+
+.checkin__title {
+  margin: 0 0 6px;
+  font-size: var(--font-size-large);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.checkin__lede {
+  margin: 0;
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  color: var(--color-text-dim);
+}
+
+/* Shown before the questions on purpose. Somebody should see what
+   they did before being asked to rate how it felt. */
+.checkin__wins {
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--chart-wellness);
+  border-radius: var(--radius-md);
+}
+
+.checkin__wins-label {
+  margin: 0 0 8px;
+  font-size: var(--font-size-xsmall);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.checkin__wins-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: var(--font-size-small);
+  color: var(--color-text-dim);
+}
+
+.checkin__wins-list b {
+  display: block;
+  font-size: var(--font-size-large);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.checkin__scale { margin-bottom: 20px; }
+
+.checkin__scale-label {
+  margin: 0 0 8px;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+}
+
+.checkin__dots {
+  display: flex;
+  gap: 8px;
+}
+
+/* Big enough to hit with a thumb without aiming. A five point scale
+   that needs precision gets answered carelessly or not at all. */
+.checkin__dot {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 14px 0;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-dim);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.checkin__dot_on {
+  background: var(--color-accent-fill);
+  border-color: var(--color-accent);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .checkin__dot:not(.checkin__dot_on):hover { border-color: var(--color-text-dim); }
+}
+
+.checkin__ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: var(--font-size-xsmall);
+  color: var(--color-text-dim);
+}
+
+.checkin__optional {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 26px 0 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-border);
+}
+
+.checkin__field { display: block; }
+
+.checkin__field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: var(--font-size-small);
+  color: var(--color-text);
+}
+
+/* Labelled rather than implied. Weight in particular has to look
+   skippable, because for some people it should be. */
+.checkin__optional-tag {
+  font-size: var(--font-size-xsmall);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.checkin__input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 13px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+}
+
+.checkin__input:focus { outline: none; border-color: var(--color-accent); }
+
+.checkin__actions { display: flex; gap: 10px; }
+
+.checkin__btn {
+  flex: 1 1 auto;
+  padding: 13px;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  cursor: pointer;
+}
+
+.checkin__btn_primary {
+  background: var(--color-accent-fill);
+  border-color: var(--color-accent);
+  font-weight: 600;
+}
+
+.checkin__btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.checkin__error {
+  margin: 0 0 14px;
+  font-size: var(--font-size-small);
+  color: var(--color-danger);
+}
+
+.checkin__done { text-align: center; padding: 40px 0; }
+
+.checkin__done .checkin__lede { margin-bottom: 24px; }

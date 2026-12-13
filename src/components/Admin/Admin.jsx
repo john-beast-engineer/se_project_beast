@@ -212,6 +212,27 @@ function Admin({ currentUser }) {
 
               {isOpen && (
                 <div className="admin-client__body">
+                  {/* How their week felt, which is the thing a column
+                      of counts cannot say and the first thing worth
+                      reading before replying. */}
+                  {client.lastCheckIn && (
+                    <div className="admin-client__checkin">
+                      <span className="admin-client__checkin-label">
+                        Week of {client.lastCheckIn.weekStart}
+                      </span>
+                      <span className="admin-client__checkin-scales">
+                        Energy {client.lastCheckIn.energy}/5 · Hunger{" "}
+                        {client.lastCheckIn.hunger}/5 · Sleep{" "}
+                        {client.lastCheckIn.sleep}/5
+                      </span>
+                      {client.lastCheckIn.note && (
+                        <span className="admin-client__checkin-note">
+                          &ldquo;{client.lastCheckIn.note}&rdquo;
+                        </span>
+                      )}
+                    </div>
+                  )}
+
                   <p className="admin-client__meta">
                     {client.lastActiveOn
                       ? `Last active ${client.lastActiveOn}`

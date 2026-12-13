@@ -230,3 +230,36 @@
   text-transform: uppercase;
   color: var(--color-text-dim);
 }
+
+.admin-client__checkin {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--chart-wellness);
+  border-radius: var(--radius-md);
+}
+
+.admin-client__checkin-label {
+  font-size: var(--font-size-xsmall);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}
+
+.admin-client__checkin-scales {
+  font-size: var(--font-size-small);
+  color: var(--color-text);
+}
+
+.admin-client__checkin-note {
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--color-text-dim);
+  overflow-wrap: anywhere;
+}

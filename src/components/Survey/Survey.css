@@ -216,3 +216,14 @@
   color: var(--color-text-dim);
   white-space: nowrap;
 }
+
+.survey__group { margin-bottom: 14px; }
+
+.survey__group-label {
+  margin: 0 0 7px;
+  font-size: var(--font-size-xsmall);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+}

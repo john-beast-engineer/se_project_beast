@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { NavLink } from "react-router-dom";
+import { NavLink, Link } from "react-router-dom";
 import XpBar from "../XpBar/XpBar.jsx";
 import RatioChart from "../RatioChart/RatioChart.jsx";
 import CompletionModal from "../CompletionModal/CompletionModal.jsx";
@@ -22,6 +22,8 @@ import {
 } from "../../utils/xp.js";
 import { recordTierAndDetectPromotion } from "../../utils/levelUp.js";
 import { TOUR_SEEN_KEY } from "../../utils/localData.js";
+import { getCheckIns } from "../../utils/storage.js";
+import { weekStartKey } from "../../utils/dates.js";
 import { getGrantedLevel, getHeldBack } from "../../utils/tierGate.js";
 import { formatShortDate } from "../../utils/dates.js";
 import { BRAND } from "../../config/brand.js";
@@ -37,6 +39,7 @@ function Dashboard({ isLoggedIn }) {
   const [selectedCompletion, setSelectedCompletion] = useState(null);
   const [isTourOpen, setIsTourOpen] = useState(false);
   const [celebration, setCelebration] = useState(null);
+  const [checkInDue, setCheckInDue] = useState(false);
 
   useEffect(() => {
     if (!isLoggedIn) return undefined;
@@ -57,8 +60,9 @@ function Dashboard({ isLoggedIn }) {
       getWellnessCompletions().catch(() => []),
       getHabits().catch(() => []),
       getHabitCheckins().catch(() => []),
+      getCheckIns().catch(() => []),
     ])
-      .then(([workouts, wellness, habitList, checkins]) => {
+      .then(([workouts, wellness, habitList, checkins, weeklyCheckIns]) => {
         if (cancelled) return;
 
         setWorkoutCompletions(workouts);
@@ -82,6 +86,12 @@ function Dashboard({ isLoggedIn }) {
 
         /* Every tick counts toward XP, so habit check-ins are fetched
            whole rather than windowed. */
+        /* Due means this week has no check-in yet. Asked once on the
+           dashboard rather than nagged: a prompt that reappears every
+           visit stops being a prompt and becomes wallpaper. */
+        const thisWeek = weekStartKey();
+        setCheckInDue(!weeklyCheckIns.some((c) => c.weekStart === thisWeek));
+
         if (!localStorage.getItem(TOUR_SEEN_KEY)) setIsTourOpen(true);
       })
       .catch(console.error);
@@ -190,6 +200,18 @@ function Dashboard({ isLoggedIn }) {
           </p>
         ) : null}
       </section>
+
+      {checkInDue && (
+        <Link className="dashboard__checkin" to="/check-in">
+          <span className="dashboard__checkin-text">
+            <strong>How did this week go?</strong>
+            Twenty seconds on energy, hunger and sleep.
+          </span>
+          <span className="dashboard__checkin-go" aria-hidden="true">
+            &rsaquo;
+          </span>
+        </Link>
+      )}
 
       {/* One bar per pillar. A single bar would read as "nearly there"
           to somebody who has maxed two and not started the third,

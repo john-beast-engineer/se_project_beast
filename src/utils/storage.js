@@ -82,6 +82,22 @@ export function getWellnessCompletions() {
   }).then(checkResponse);
 }
 
+/* ---- Weekly check-ins ---- */
+
+export function getCheckIns() {
+  return fetch(`${BASE_URL}/check-ins`, { headers: authHeaders() }).then(checkResponse);
+}
+
+/* PUT rather than POST: a week has one check-in, and revisiting it is
+   an edit of that week rather than a second one. */
+export function saveCheckIn(checkIn) {
+  return fetch(`${BASE_URL}/check-ins`, {
+    method: "PUT",
+    headers: authHeaders(),
+    body: JSON.stringify(checkIn),
+  }).then(checkResponse);
+}
+
 /* ---- Messages ---- */
 
 export function getMyThread() {

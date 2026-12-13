@@ -23,6 +23,17 @@ export function formatRelativeDay(dateish) {
 /** Short absolute date, for history rows where the exact day matters. */
 export function formatShortDate(dateish) {
   if (!dateish) return "";
+
+  /* A bare "YYYY-MM-DD" is parsed as UTC midnight by the Date
+     constructor and then rendered in local time, so west of
+     Greenwich every day key displays as the day before. Day keys are
+     already local calendar dates, so they are split by hand rather
+     than parsed. Full timestamps still go through Date as normal. */
+  if (typeof dateish === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateish)) {
+    const [y, m, d] = dateish.split("-").map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString();
+  }
+
   const d = new Date(dateish);
   return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString();
 }
@@ -132,4 +143,18 @@ export function dayKeysBetween(startKey, endKey) {
     cursor.setDate(cursor.getDate() + 1);
   }
   return keys;
+}
+
+/** The Monday of the week containing `key`, as a day key.
+
+    Weeks start Monday because a check-in asks about the week just
+    worked, and a Sunday-start week splits a weekend down the middle. */
+export function weekStartKey(key = toDateKey()) {
+  const [y, m, d] = key.split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  /* getDay is 0 for Sunday, so Sunday counts back six days rather
+     than forward one. */
+  const back = (date.getDay() + 6) % 7;
+  date.setDate(date.getDate() - back);
+  return toDateKey(date);
 }

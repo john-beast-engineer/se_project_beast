@@ -1,6 +1,11 @@
 import { useState } from "react";
 import HabitIcon from "../HabitIcon/HabitIcon.jsx";
-import { STRUGGLES, MAX_PICKS, habitsFor } from "../../utils/habitTemplates.js";
+import {
+  STRUGGLES,
+  STRUGGLE_GROUPS,
+  MAX_PICKS,
+  habitsFor,
+} from "../../utils/habitTemplates.js";
 import "./Survey.css";
 
 /* Two screens. Pick what is hard, then see exactly what will be
@@ -163,30 +168,35 @@ function Survey({ existingNames = [], onFinish, onSkip }) {
           Skip this if you'd rather set your own.
         </p>
 
-        <ul className="survey__list">
-          {STRUGGLES.map((s) => {
-            const on = picked.includes(s.id);
-            return (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  className={`survey__option ${on ? "survey__option_on" : ""}`}
-                  aria-pressed={on}
-                  /* Disabled rather than silently ignored once three
-                     are chosen, so the cap is visible instead of
-                     feeling like a broken tap. */
-                  disabled={!on && atLimit}
-                  onClick={() => toggle(s.id)}
-                >
-                  <span className="survey__option-icon">
-                    <HabitIcon name={s.habit.icon} />
-                  </span>
-                  {s.prompt}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {STRUGGLE_GROUPS.map((group) => (
+          <div key={group.id} className="survey__group">
+            <p className="survey__group-label">{group.label}</p>
+            <ul className="survey__list">
+              {STRUGGLES.filter((s) => s.group === group.id).map((s) => {
+                const on = picked.includes(s.id);
+                return (
+                  <li key={s.id}>
+                    <button
+                      type="button"
+                      className={`survey__option ${on ? "survey__option_on" : ""}`}
+                      aria-pressed={on}
+                      /* Disabled rather than silently ignored once
+                         three are chosen, so the cap is visible
+                         instead of feeling like a broken tap. */
+                      disabled={!on && atLimit}
+                      onClick={() => toggle(s.id)}
+                    >
+                      <span className="survey__option-icon">
+                        <HabitIcon name={s.habit.icon} />
+                      </span>
+                      {s.prompt}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
 
         <p className="survey__count">
           {picked.length} of {MAX_PICKS} chosen

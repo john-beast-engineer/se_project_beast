@@ -23,6 +23,7 @@ import {
 import BottomNav from "../BottomNav/BottomNav.jsx";
 import Habits from "../Habits/Habits.jsx";
 import Messages from "../Messages/Messages.jsx";
+import CheckIn from "../CheckIn/CheckIn.jsx";
 import Splash from "../Splash/Splash.jsx";
 import { CurrentUserContext } from "../../contexts/CurrentUserContext.js";
 import { DraftWorkoutProvider } from "../../contexts/DraftWorkoutProvider.jsx";
@@ -302,6 +303,17 @@ function App() {
                 <Route index element={<WellnessBrowse />} />
               </Route>
 
+              <Route
+                path="/check-in"
+                element={
+                  <ProtectedRoute
+                    isLoggedIn={isLoggedIn}
+                    isAuthChecking={isAuthChecking}
+                  >
+                    <CheckIn />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/messages"
                 element={
