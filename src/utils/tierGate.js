@@ -1,4 +1,4 @@
-import { LEVELS, calculateXp, getLevel } from "./xp.js";
+import { LEVELS, calculateXp, getLevel, habitPointsFor } from "./xp.js";
 import { makeComplianceChecker } from "./habitCompliance.js";
 import { toDateKey, dayKeysBetween } from "./dates.js";
 
@@ -40,7 +40,7 @@ export function getGrantedLevel({
     calculateXp(
       workoutCompletions.length,
       wellnessCompletions.length,
-      habitCheckins.length,
+      habitPointsFor(habits, habitCheckins),
     ),
   );
   const earnedIndex = tierIndex(earned.id);
@@ -66,7 +66,10 @@ export function getGrantedLevel({
     const xpThatDay = calculateXp(
       onOrBefore(workoutCompletions, key, "completedAt"),
       onOrBefore(wellnessCompletions, key, "completedAt"),
-      habitCheckins.filter((c) => c.date <= key).length,
+      habitPointsFor(
+        habits,
+        habitCheckins.filter((c) => c.date <= key),
+      ),
     );
     const earnedThatDay = tierIndex(getLevel(xpThatDay).id);
     const granted = isCompliant(key)
@@ -80,12 +83,18 @@ export function getGrantedLevel({
 
 /* What to tell someone who has the XP for the next tier but is being
    held. Returns null when nothing is being withheld. */
-export function getHeldBack({ grantedLevel, workoutCompletions = [], wellnessCompletions = [], habitCheckins = [] }) {
+export function getHeldBack({
+  grantedLevel,
+  workoutCompletions = [],
+  wellnessCompletions = [],
+  habits = [],
+  habitCheckins = [],
+}) {
   const earned = getLevel(
     calculateXp(
       workoutCompletions.length,
       wellnessCompletions.length,
-      habitCheckins.length,
+      habitPointsFor(habits, habitCheckins),
     ),
   );
   if (tierIndex(earned.id) <= tierIndex(grantedLevel.id)) return null;

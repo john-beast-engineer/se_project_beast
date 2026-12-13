@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import HabitIcon from "../HabitIcon/HabitIcon.jsx";
 import { getAdminClients } from "../../utils/storage.js";
-import { calculateXp, getLevel } from "../../utils/xp.js";
+import {
+  calculateXp,
+  getLevel,
+  XP_PER_HABIT,
+  XP_PER_REQUIRED_HABIT,
+} from "../../utils/xp.js";
 import { windowEndingAt, toDateKey, weekdayInitial } from "../../utils/dates.js";
 import { COMPLIANCE_WINDOW_DAYS } from "../../utils/habitCompliance.js";
 import { BRAND } from "../../config/brand.js";
@@ -64,10 +69,22 @@ function Admin({ currentUser }) {
 
         const required = habits.filter((h) => h.required);
         const behind = required.filter((h) => !h.onTrack);
+        /* Weighted the same way the client's own dashboard weights
+           it, off all-time per-habit counts rather than the 35 days
+           of check-ins sent for the strips. A lump total could not be
+           split by required and would read low for anyone who has
+           committed to one. */
+        const habitPoints = client.habits.reduce(
+          (sum, habit) =>
+            sum +
+            (client.tickCountsByHabit?.[String(habit._id)] ?? 0) *
+              (habit.required ? XP_PER_REQUIRED_HABIT : XP_PER_HABIT),
+          0,
+        );
         const xp = calculateXp(
           client.workoutCount,
           client.wellnessCount,
-          client.habitTickCount,
+          habitPoints,
         );
 
         return { client, habits, required, behind, xp, level: getLevel(xp) };

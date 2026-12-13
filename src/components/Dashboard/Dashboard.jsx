@@ -14,7 +14,12 @@ import {
   getHabitCheckins,
 } from "../../utils/storage.js";
 import { findActivityById } from "../../utils/wellnessActivities.js";
-import { calculateXp, getProgress, formatDuration } from "../../utils/xp.js";
+import {
+  calculateXp,
+  getProgress,
+  formatDuration,
+  habitPointsFor,
+} from "../../utils/xp.js";
 import { recordTierAndDetectPromotion } from "../../utils/levelUp.js";
 import { TOUR_SEEN_KEY } from "../../utils/localData.js";
 import { getGrantedLevel, getHeldBack } from "../../utils/tierGate.js";
@@ -91,7 +96,7 @@ function Dashboard({ isLoggedIn }) {
   const xp = calculateXp(
     workoutCompletions.length,
     wellnessCompletions.length,
-    habitCheckins.length,
+    habitPointsFor(habits, habitCheckins),
   );
   const progress = getProgress(xp);
 
@@ -108,6 +113,7 @@ function Dashboard({ isLoggedIn }) {
     grantedLevel,
     workoutCompletions,
     wellnessCompletions,
+    habits,
     habitCheckins,
   });
 

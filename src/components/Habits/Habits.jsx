@@ -6,6 +6,7 @@ import {
 } from "../../utils/habitCompliance.js";
 import { GATE_AFTER_TIER_ID } from "../../utils/tierGate.js";
 import { BRAND } from "../../config/brand.js";
+import { XP_PER_HABIT, XP_PER_REQUIRED_HABIT } from "../../utils/xp.js";
 import { HABIT_ICON_KEYS } from "../../utils/habitIcons.js";
 import {
   getHabits,
@@ -204,8 +205,10 @@ function Habits() {
           bug, however well it is explained somewhere else. */}
       {requiredStatus.length === 0 ? (
         <p className="habits__gate">
-          You can keep these optional. A habit you mark{" "}
-          <strong>Required</strong> has to be kept to rank past{" "}
+          You can keep these optional. A <strong>Required</strong> habit is
+          worth {XP_PER_REQUIRED_HABIT} {BRAND.pointsLabel} instead of{" "}
+          {XP_PER_HABIT}, so it can rank you up faster and feel more worth
+          doing. It can also hold you back: let it slide and you stay at{" "}
           {gateTier.name}.
         </p>
       ) : offTrack.length === 0 ? (

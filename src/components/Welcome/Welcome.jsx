@@ -1,5 +1,10 @@
 import { BRAND } from "../../config/brand.js";
-import { XP_PER_WORKOUT, XP_PER_WELLNESS, XP_PER_HABIT } from "../../utils/xp.js";
+import {
+  XP_PER_WORKOUT,
+  XP_PER_WELLNESS,
+  XP_PER_HABIT,
+  XP_PER_REQUIRED_HABIT,
+} from "../../utils/xp.js";
 import "./Welcome.css";
 
 /* Signing up used to drop you straight onto a dashboard of zeroes with
@@ -30,7 +35,7 @@ function Welcome({ user, onContinue }) {
     },
     {
       title: "Set your habits and tick one",
-      detail: "Water, bedtime, journal, exercise. Change them to suit you.",
+      detail: `Water, bedtime, journal, exercise. Worth ${XP_PER_REQUIRED_HABIT} each once you mark one required.`,
       xp: XP_PER_HABIT,
     },
   ];
