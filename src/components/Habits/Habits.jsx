@@ -204,8 +204,8 @@ function Habits() {
           bug, however well it is explained somewhere else. */}
       {requiredStatus.length === 0 ? (
         <p className="habits__gate">
-          Nothing here is required until you say so. Mark a habit
-          <strong> Required</strong> and it has to be kept to rank past{" "}
+          You can keep these optional. A habit you mark{" "}
+          <strong>Required</strong> has to be kept to rank past{" "}
           {gateTier.name}.
         </p>
       ) : offTrack.length === 0 ? (
