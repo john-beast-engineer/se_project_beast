@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import Header from "../Header/Header.jsx";
 import Browse from "../Browse/Browse.jsx";
 import Workouts from "../Workouts/Workouts.jsx";
@@ -14,7 +14,7 @@ import Welcome from "../Welcome/Welcome.jsx";
 import Survey from "../Survey/Survey.jsx";
 import Admin from "../Admin/Admin.jsx";
 import { clearLocalAppData, TOUR_SEEN_KEY } from "../../utils/localData.js";
-import { deleteAccount, createHabit } from "../../utils/storage.js";
+import { deleteAccount, createHabit, getHabits } from "../../utils/storage.js";
 import BottomNav from "../BottomNav/BottomNav.jsx";
 import Habits from "../Habits/Habits.jsx";
 import Splash from "../Splash/Splash.jsx";
@@ -26,6 +26,7 @@ import { setToken, getToken, removeToken } from "../../utils/token.js";
 import "./App.css";
 
 function App() {
+  const navigate = useNavigate();
   const [currentUser, setCurrentUser] = useState({});
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [activeModal, setActiveModal] = useState("");
@@ -40,7 +41,11 @@ function App() {
   const [registerError, setRegisterError] = useState("");
   const [workoutBeingEdited, setWorkoutBeingEdited] = useState(null);
   const [justRegistered, setJustRegistered] = useState(false);
-  const [needsSurvey, setNeedsSurvey] = useState(false);
+  /* Opened from Profile rather than forced at signup. A fifty-item
+     intake before somebody has seen the app is how you lose them on
+     the first screen. */
+  const [isSurveyOpen, setIsSurveyOpen] = useState(false);
+  const [existingHabitNames, setExistingHabitNames] = useState([]);
 
   useEffect(() => {
     const token = getToken();
@@ -75,10 +80,7 @@ function App() {
         /* Only if the sign-in that follows registration actually
            succeeded. Showing a welcome screen to somebody who is not
            logged in would strand them on it. */
-        if (signedIn) {
-          setJustRegistered(true);
-          setNeedsSurvey(true);
-        }
+        if (signedIn) setJustRegistered(true);
       })
       .catch((err) => {
         if (String(err).includes("409")) {
@@ -115,7 +117,7 @@ function App() {
     setIsLoggedIn(false);
     setCurrentUser({});
     setJustRegistered(false);
-    setNeedsSurvey(false);
+    setIsSurveyOpen(false);
   };
 
   /* Created one after another rather than with Promise.all: the
@@ -123,13 +125,29 @@ function App() {
      firing them together would race and leave the list in an order
      nobody chose. Three habits, so the wait is not worth a batch
      endpoint. */
+  /* Existing names are loaded when the survey opens so the confirm
+     screen can mark anything already set up, rather than silently
+     creating a second "Drink water" beside the first. */
+  const openSurvey = () => {
+    handleCloseModal();
+    setIsSurveyOpen(true);
+    getHabits()
+      .then((habits) => setExistingHabitNames(habits.map((h) => h.name)))
+      .catch(() => setExistingHabitNames([]));
+  };
+
   const handleSurveyFinish = (habits) =>
     habits
       .reduce(
         (chain, habit) => chain.then(() => createHabit(habit)),
         Promise.resolve(),
       )
-      .then(() => setNeedsSurvey(false));
+      .then(() => {
+        setIsSurveyOpen(false);
+        /* Land on the habits they just built. The page fetches on
+           mount, so this doubles as the refresh. */
+        navigate("/habits");
+      });
 
   /* The tour is no longer forced on arrival. Taking the offer here
      simply leaves the seen flag unset, so the dashboard's existing
@@ -161,10 +179,11 @@ function App() {
             onRegisterClick={handleOpenRegister}
             authError={authError}
           />
-        ) : justRegistered && needsSurvey ? (
+        ) : isSurveyOpen ? (
           <Survey
+            existingNames={existingHabitNames}
             onFinish={handleSurveyFinish}
-            onSkip={() => setNeedsSurvey(false)}
+            onSkip={() => setIsSurveyOpen(false)}
           />
         ) : justRegistered ? (
           <Welcome user={currentUser} onContinue={handleFinishWelcome} />
@@ -265,6 +284,7 @@ function App() {
             user={currentUser}
             onClose={handleCloseModal}
             onDelete={handleDeleteAccount}
+            onBuildHabits={openSurvey}
           />
         )}
         <LoginModal

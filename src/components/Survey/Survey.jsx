@@ -11,7 +11,7 @@ import "./Survey.css";
    are, and a standard you did not set is one you resent rather than
    keep. Here the survey proposes and the person edits or drops any
    of it before a single habit exists. */
-function Survey({ onFinish, onSkip }) {
+function Survey({ existingNames = [], onFinish, onSkip }) {
   const [picked, setPicked] = useState([]);
   const [proposed, setProposed] = useState(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -28,7 +28,18 @@ function Survey({ onFinish, onSkip }) {
           : [...current, id],
     );
 
-  const review = () => setProposed(habitsFor(picked));
+  /* Anything already on their list is shown but not created again.
+     Run from Profile this is the common case: somebody retaking the
+     survey a month in has most of these already, and quietly adding a
+     second "Drink water" beside the first would be a bug they have to
+     clean up by hand. */
+  const review = () =>
+    setProposed(
+      habitsFor(picked).map((habit) => ({
+        ...habit,
+        exists: existingNames.includes(habit.name),
+      })),
+    );
 
   const setRequired = (name, required) =>
     setProposed((current) =>
@@ -42,7 +53,7 @@ function Survey({ onFinish, onSkip }) {
     if (isSaving) return;
     setIsSaving(true);
     setError("");
-    onFinish(proposed).catch(() => {
+    onFinish(proposed.filter((h) => !h.exists)).catch(() => {
       setIsSaving(false);
       setError("Couldn't set those up. You can add them from the Habits tab.");
     });
@@ -81,16 +92,20 @@ function Survey({ onFinish, onSkip }) {
                     </span>
                   </span>
 
-                  <button
-                    type="button"
-                    className={`survey-habit__required ${
-                      habit.required ? "survey-habit__required_on" : ""
-                    }`}
-                    aria-pressed={habit.required}
-                    onClick={() => setRequired(habit.name, !habit.required)}
-                  >
-                    {habit.required ? "Required" : "Optional"}
-                  </button>
+                  {habit.exists ? (
+                    <span className="survey-habit__exists">Already set up</span>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`survey-habit__required ${
+                        habit.required ? "survey-habit__required_on" : ""
+                      }`}
+                      aria-pressed={habit.required}
+                      onClick={() => setRequired(habit.name, !habit.required)}
+                    >
+                      {habit.required ? "Required" : "Optional"}
+                    </button>
+                  )}
 
                   <button
                     type="button"
@@ -126,7 +141,10 @@ function Survey({ onFinish, onSkip }) {
                 ? "Setting up…"
                 : proposed.length === 0
                   ? "Continue"
-                  : `Set up ${proposed.length}`}
+                  : (() => {
+                      const fresh = proposed.filter((h) => !h.exists).length;
+                      return fresh === 0 ? "Done" : `Set up ${fresh}`;
+                    })()}
             </button>
           </div>
         </div>

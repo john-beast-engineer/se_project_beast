@@ -206,3 +206,13 @@
   .survey__btn:not(:disabled):hover { border-color: var(--color-accent); }
   .survey__btn_primary:not(:disabled):hover { background: var(--color-accent-fill-hover); }
 }
+
+/* Shown instead of the Required toggle for a habit they already have,
+   so the row explains itself rather than looking like a control that
+   stopped working. */
+.survey-habit__exists {
+  flex: 0 0 auto;
+  font-size: var(--font-size-xsmall);
+  color: var(--color-text-dim);
+  white-space: nowrap;
+}

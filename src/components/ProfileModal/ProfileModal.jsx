@@ -9,7 +9,7 @@ import "./ProfileModal.css";
    the thing it prevents is permanent. */
 const CONFIRM_WORD = "DELETE";
 
-function ProfileModal({ user, onClose, onDelete }) {
+function ProfileModal({ user, onClose, onDelete, onBuildHabits }) {
   const [isConfirming, setIsConfirming] = useState(false);
   const [typed, setTyped] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
@@ -66,6 +66,22 @@ function ProfileModal({ user, onClose, onDelete }) {
           <dt className="profile__label">Email</dt>
           <dd className="profile__value">{user.email || "—"}</dd>
         </dl>
+
+        {onBuildHabits && (
+          <div className="profile__section">
+            <p className="profile__section-note">
+              Answer a few questions about what you&apos;re finding hard and
+              I&apos;ll turn them into habits you can track.
+            </p>
+            <button
+              className="profile__action-btn"
+              type="button"
+              onClick={onBuildHabits}
+            >
+              Build habits from what I&apos;m struggling with
+            </button>
+          </div>
+        )}
 
         <div className="profile__danger">
           {!isConfirming ? (
