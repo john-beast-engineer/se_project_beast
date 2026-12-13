@@ -1,0 +1,208 @@
+.survey {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  box-sizing: border-box;
+  background: var(--color-bg);
+}
+
+.survey__card {
+  width: 100%;
+  max-width: 460px;
+  box-sizing: border-box;
+  padding: 28px 26px 24px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.survey__title {
+  margin: 0 0 8px;
+  font-size: var(--font-size-large);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.survey__lede {
+  margin: 0 0 20px;
+  font-size: var(--font-size-small);
+  line-height: 1.55;
+  color: var(--color-text-dim);
+}
+
+.survey__list,
+.survey__proposed {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.survey__option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  text-align: left;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-small);
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    border-color var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+.survey__option_on {
+  border-color: var(--color-accent);
+  box-shadow: var(--glow-accent-sm);
+}
+
+/* Dimmed rather than hidden once the cap is reached: the options are
+   still worth reading, they just cannot be added yet. */
+.survey__option:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .survey__option:not(:disabled):hover { border-color: var(--color-text-dim); }
+}
+
+.survey__option-icon {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  color: var(--color-text-dim);
+}
+
+.survey__option_on .survey__option-icon { color: var(--color-accent); }
+
+.survey__count {
+  margin: 0 0 18px;
+  font-size: var(--font-size-xsmall);
+  color: var(--color-text-dim);
+}
+
+.survey-habit {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.survey-habit__icon {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  color: var(--color-text-dim);
+}
+
+.survey-habit__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.survey-habit__name {
+  font-size: var(--font-size-small);
+  color: var(--color-text);
+}
+
+.survey-habit__cadence {
+  font-size: var(--font-size-xsmall);
+  color: var(--color-text-dim);
+}
+
+.survey-habit__required {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text-dim);
+  font-family: inherit;
+  font-size: var(--font-size-xsmall);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.survey-habit__required_on {
+  border-color: var(--chart-wellness);
+  color: var(--chart-wellness);
+}
+
+.survey-habit__drop {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--color-text-dim);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .survey-habit__drop:hover { color: var(--color-danger); }
+}
+
+.survey__empty,
+.survey__error {
+  margin: 0 0 16px;
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  color: var(--color-text-dim);
+}
+
+.survey__error { color: var(--color-danger); }
+
+.survey__actions {
+  display: flex;
+  gap: 10px;
+}
+
+.survey__btn {
+  flex: 1 1 auto;
+  padding: 13px;
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.survey__btn_primary {
+  background: var(--color-accent-fill);
+  border-color: var(--color-accent);
+  font-weight: 600;
+}
+
+.survey__btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+@media (hover: hover) {
+  .survey__btn:not(:disabled):hover { border-color: var(--color-accent); }
+  .survey__btn_primary:not(:disabled):hover { background: var(--color-accent-fill-hover); }
+}

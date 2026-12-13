@@ -11,9 +11,10 @@ import RegisterModal from "../RegisterModal/RegisterModal.jsx";
 import LoginModal from "../LoginModal/LoginModal.jsx";
 import ProfileModal from "../ProfileModal/ProfileModal.jsx";
 import Welcome from "../Welcome/Welcome.jsx";
+import Survey from "../Survey/Survey.jsx";
 import Admin from "../Admin/Admin.jsx";
 import { clearLocalAppData, TOUR_SEEN_KEY } from "../../utils/localData.js";
-import { deleteAccount } from "../../utils/storage.js";
+import { deleteAccount, createHabit } from "../../utils/storage.js";
 import BottomNav from "../BottomNav/BottomNav.jsx";
 import Habits from "../Habits/Habits.jsx";
 import Splash from "../Splash/Splash.jsx";
@@ -39,6 +40,7 @@ function App() {
   const [registerError, setRegisterError] = useState("");
   const [workoutBeingEdited, setWorkoutBeingEdited] = useState(null);
   const [justRegistered, setJustRegistered] = useState(false);
+  const [needsSurvey, setNeedsSurvey] = useState(false);
 
   useEffect(() => {
     const token = getToken();
@@ -73,7 +75,10 @@ function App() {
         /* Only if the sign-in that follows registration actually
            succeeded. Showing a welcome screen to somebody who is not
            logged in would strand them on it. */
-        if (signedIn) setJustRegistered(true);
+        if (signedIn) {
+          setJustRegistered(true);
+          setNeedsSurvey(true);
+        }
       })
       .catch((err) => {
         if (String(err).includes("409")) {
@@ -110,7 +115,21 @@ function App() {
     setIsLoggedIn(false);
     setCurrentUser({});
     setJustRegistered(false);
+    setNeedsSurvey(false);
   };
+
+  /* Created one after another rather than with Promise.all: the
+     server stamps each habit's order from how many already exist, so
+     firing them together would race and leave the list in an order
+     nobody chose. Three habits, so the wait is not worth a batch
+     endpoint. */
+  const handleSurveyFinish = (habits) =>
+    habits
+      .reduce(
+        (chain, habit) => chain.then(() => createHabit(habit)),
+        Promise.resolve(),
+      )
+      .then(() => setNeedsSurvey(false));
 
   /* The tour is no longer forced on arrival. Taking the offer here
      simply leaves the seen flag unset, so the dashboard's existing
@@ -141,6 +160,11 @@ function App() {
             onLogin={handleLogin}
             onRegisterClick={handleOpenRegister}
             authError={authError}
+          />
+        ) : justRegistered && needsSurvey ? (
+          <Survey
+            onFinish={handleSurveyFinish}
+            onSkip={() => setNeedsSurvey(false)}
           />
         ) : justRegistered ? (
           <Welcome user={currentUser} onContinue={handleFinishWelcome} />
