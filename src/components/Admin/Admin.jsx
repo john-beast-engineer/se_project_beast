@@ -1,0 +1,231 @@
+import { useEffect, useMemo, useState } from "react";
+import HabitIcon from "../HabitIcon/HabitIcon.jsx";
+import { getAdminClients } from "../../utils/storage.js";
+import { calculateXp, getLevel } from "../../utils/xp.js";
+import { windowEndingAt, toDateKey, weekdayInitial } from "../../utils/dates.js";
+import { COMPLIANCE_WINDOW_DAYS } from "../../utils/habitCompliance.js";
+import { BRAND } from "../../config/brand.js";
+import "./Admin.css";
+
+const STRIP_DAYS = 7;
+const RATE_DAYS = 30;
+
+function Admin({ currentUser }) {
+  const [clients, setClients] = useState([]);
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [openId, setOpenId] = useState(null);
+
+  useEffect(() => {
+    getAdminClients()
+      .then((data) => setClients(data.clients ?? []))
+      .catch(() => setError("Couldn't load clients."))
+      .finally(() => setIsLoading(false));
+  }, []);
+
+  const today = toDateKey();
+  const strip = useMemo(() => windowEndingAt(today, STRIP_DAYS), [today]);
+  const window7 = useMemo(
+    () => windowEndingAt(today, COMPLIANCE_WINDOW_DAYS),
+    [today],
+  );
+  const window30 = useMemo(() => windowEndingAt(today, RATE_DAYS), [today]);
+
+  const rows = useMemo(
+    () =>
+      clients.map((client) => {
+        const byHabit = new Map();
+        client.recentCheckins.forEach((c) => {
+          const id = String(c.habitId);
+          if (!byHabit.has(id)) byHabit.set(id, new Set());
+          byHabit.get(id).add(c.date);
+        });
+
+        const habits = client.habits.map((habit) => {
+          const days = byHabit.get(String(habit._id)) ?? new Set();
+          const target = habit.timesPerWeek ?? 7;
+          const kept = window7.filter((d) => days.has(d)).length;
+          const kept30 = window30.filter((d) => days.has(d)).length;
+          return {
+            ...habit,
+            days,
+            target,
+            kept,
+            kept30,
+            /* Measured against what the habit actually asks for, not
+               against every day. A twice-a-week habit kept twice is at
+               100%, not 29%. */
+            rate: Math.round(
+              (kept30 / Math.max(1, (target * RATE_DAYS) / 7)) * 100,
+            ),
+            onTrack: kept >= target,
+          };
+        });
+
+        const required = habits.filter((h) => h.required);
+        const behind = required.filter((h) => !h.onTrack);
+        const xp = calculateXp(
+          client.workoutCount,
+          client.wellnessCount,
+          client.habitTickCount,
+        );
+
+        return { client, habits, required, behind, xp, level: getLevel(xp) };
+      }),
+    [clients, window7, window30],
+  );
+
+  if (isLoading) return <section className="admin"><p className="admin__note">Loading clients…</p></section>;
+  if (error) return <section className="admin"><p className="admin__note admin__note_bad">{error}</p></section>;
+
+  return (
+    <section className="admin">
+      <header className="admin__header">
+        <h1 className="admin__title">Clients</h1>
+        <p className="admin__sub">
+          {rows.length} {rows.length === 1 ? "person" : "people"} ·{" "}
+          {rows.filter((r) => r.behind.length > 0).length} behind on a required
+          habit
+        </p>
+      </header>
+
+      <ul className="admin__list">
+        {rows.map(({ client, habits, required, behind, xp, level }) => {
+          const isOpen = openId === client._id;
+          const isYou = client.email === currentUser?.email;
+
+          return (
+            <li key={client._id} className="admin-client">
+              <button
+                type="button"
+                className="admin-client__head"
+                aria-expanded={isOpen}
+                onClick={() => setOpenId(isOpen ? null : client._id)}
+              >
+                <span className="admin-client__who">
+                  <span className="admin-client__name">
+                    {client.name}
+                    {isYou && <span className="admin-client__you">you</span>}
+                  </span>
+                  <span className="admin-client__email">{client.email}</span>
+                </span>
+
+                <span className="admin-client__stats">
+                  <span className="admin-stat">
+                    <b>{client.workoutCount}</b> workouts
+                  </span>
+                  <span className="admin-stat">
+                    <b>{client.wellnessCount}</b> wellness
+                  </span>
+                  <span className="admin-stat">
+                    <b>{xp.toLocaleString()}</b> {BRAND.pointsLabel}
+                  </span>
+                  <span className="admin-stat admin-stat_tier">{level.name}</span>
+                </span>
+
+                <span
+                  className={`admin-client__flag ${
+                    required.length === 0
+                      ? "admin-client__flag_none"
+                      : behind.length === 0
+                        ? "admin-client__flag_ok"
+                        : "admin-client__flag_bad"
+                  }`}
+                >
+                  {required.length === 0
+                    ? "No required habits"
+                    : behind.length === 0
+                      ? `${required.length}/${required.length} on track`
+                      : `${behind.length} behind`}
+                </span>
+
+                <span className="admin-client__chevron" aria-hidden="true">
+                  {isOpen ? "▲" : "▼"}
+                </span>
+              </button>
+
+              {isOpen && (
+                <div className="admin-client__body">
+                  <p className="admin-client__meta">
+                    {client.lastActiveOn
+                      ? `Last active ${client.lastActiveOn}`
+                      : "No activity yet"}
+                  </p>
+
+                  {habits.length === 0 ? (
+                    <p className="admin__note">No habits set up yet.</p>
+                  ) : (
+                    <>
+                      {/* Four children so the header lands on the same
+                          four grid columns as a habit row. The seven
+                          letters live inside one cell: as direct
+                          children they overflow the grid and wrap into
+                          a second line out of step with the dots. */}
+                      <div className="admin-habit__strip-header" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span className="admin-habit__days">
+                          {strip.map((d) => (
+                            <span key={d} className="admin-habit__day">
+                              {weekdayInitial(d)}
+                            </span>
+                          ))}
+                        </span>
+                        <span />
+                      </div>
+
+                      <ul className="admin-habit__list">
+                        {habits.map((habit) => (
+                          <li key={habit._id} className="admin-habit">
+                            <span className="admin-habit__icon">
+                              <HabitIcon name={habit.icon} />
+                            </span>
+
+                            <span className="admin-habit__text">
+                              <span className="admin-habit__name">{habit.name}</span>
+                              <span className="admin-habit__cadence">
+                                {habit.required
+                                  ? `Required · ${habit.target === 7 ? "every day" : `${habit.target}× a week`}`
+                                  : "Optional"}
+                              </span>
+                            </span>
+
+                            <span className="admin-habit__dots">
+                              {strip.map((d) => (
+                                <span
+                                  key={d}
+                                  className={`admin-dot ${
+                                    habit.days.has(d) ? "admin-dot_on" : ""
+                                  }`}
+                                />
+                              ))}
+                            </span>
+
+                            <span
+                              className={`admin-habit__score ${
+                                habit.required && !habit.onTrack
+                                  ? "admin-habit__score_bad"
+                                  : ""
+                              }`}
+                            >
+                              {habit.kept}/{habit.target} this week
+                              <span className="admin-habit__rate">
+                                {Math.min(100, habit.rate)}% over {RATE_DAYS} days
+                              </span>
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+export default Admin;

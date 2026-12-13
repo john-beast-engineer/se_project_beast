@@ -11,6 +11,7 @@ import RegisterModal from "../RegisterModal/RegisterModal.jsx";
 import LoginModal from "../LoginModal/LoginModal.jsx";
 import ProfileModal from "../ProfileModal/ProfileModal.jsx";
 import Welcome from "../Welcome/Welcome.jsx";
+import Admin from "../Admin/Admin.jsx";
 import { clearLocalAppData, TOUR_SEEN_KEY } from "../../utils/localData.js";
 import { deleteAccount } from "../../utils/storage.js";
 import BottomNav from "../BottomNav/BottomNav.jsx";
@@ -151,10 +152,18 @@ function App() {
               onRegisterClick={handleOpenRegister}
               onLogout={handleLogout}
               onProfileClick={() => setActiveModal("profile")}
+              isAdmin={Boolean(currentUser.isAdmin)}
             />
 
             <Routes>
               <Route path="/" element={<Dashboard isLoggedIn={isLoggedIn} />} />
+
+              {/* Rendered only for the admin. The server refuses the
+                  data to anyone else regardless, so this decides what
+                  is offered, not what is protected. */}
+              {currentUser.isAdmin && (
+                <Route path="/admin" element={<Admin currentUser={currentUser} />} />
+              )}
 
               <Route path="/workout" element={<WorkoutSection />}>
                 <Route

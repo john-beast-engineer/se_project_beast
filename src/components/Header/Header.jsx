@@ -10,6 +10,7 @@ function Header({
   onRegisterClick,
   onLogout,
   onProfileClick,
+  isAdmin,
 }) {
   const currentUser = useContext(CurrentUserContext);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -90,6 +91,16 @@ function Header({
                   >
                     Profile
                   </button>
+                  {isAdmin && (
+                    <NavLink
+                      to="/admin"
+                      role="menuitem"
+                      className="header__menu-item"
+                      onClick={() => setIsMenuOpen(false)}
+                    >
+                      Clients
+                    </NavLink>
+                  )}
                   <button
                     type="button"
                     role="menuitem"

@@ -82,6 +82,16 @@ export function getWellnessCompletions() {
   }).then(checkResponse);
 }
 
+/* ---- Admin ---- */
+
+/* The whole roster in one request. The server refuses this for anyone
+   but the admin, so there is nothing to guard here. */
+export function getAdminClients() {
+  return fetch(`${BASE_URL}/admin/clients`, {
+    headers: authHeaders(),
+  }).then(checkResponse);
+}
+
 /* ---- Account ---- */
 
 /* Takes the signed-in account and every record it owns. The server
