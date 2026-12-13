@@ -14,9 +14,15 @@ import Welcome from "../Welcome/Welcome.jsx";
 import Survey from "../Survey/Survey.jsx";
 import Admin from "../Admin/Admin.jsx";
 import { clearLocalAppData, TOUR_SEEN_KEY } from "../../utils/localData.js";
-import { deleteAccount, createHabit, getHabits } from "../../utils/storage.js";
+import {
+  deleteAccount,
+  createHabit,
+  getHabits,
+  getUnreadCount,
+} from "../../utils/storage.js";
 import BottomNav from "../BottomNav/BottomNav.jsx";
 import Habits from "../Habits/Habits.jsx";
+import Messages from "../Messages/Messages.jsx";
 import Splash from "../Splash/Splash.jsx";
 import { CurrentUserContext } from "../../contexts/CurrentUserContext.js";
 import { DraftWorkoutProvider } from "../../contexts/DraftWorkoutProvider.jsx";
@@ -46,6 +52,7 @@ function App() {
      the first screen. */
   const [isSurveyOpen, setIsSurveyOpen] = useState(false);
   const [existingHabitNames, setExistingHabitNames] = useState([]);
+  const [unreadMessages, setUnreadMessages] = useState(0);
 
   useEffect(() => {
     const token = getToken();
@@ -112,12 +119,54 @@ function App() {
       });
   };
 
+  /* The badge is polled rather than pushed, and only while the tab is
+     in front. A minute is slow for a chat and right for correspondence:
+     often enough to notice a reply in a session, rare enough that a
+     sleeping instance is not held awake by the badge alone. */
+  useEffect(() => {
+    /* Nothing to clear here: the badge starts at zero and logging out
+       resets it, so this only ever has to not start polling. */
+    if (!isLoggedIn) return undefined;
+
+    const check = () =>
+      getUnreadCount()
+        .then(({ unread }) => setUnreadMessages(unread))
+        .catch(() => {});
+
+    let timer = null;
+    const stop = () => {
+      if (timer) window.clearInterval(timer);
+      timer = null;
+    };
+    const start = () => {
+      stop();
+      timer = window.setInterval(check, 60000);
+    };
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        check();
+        start();
+      } else {
+        stop();
+      }
+    };
+
+    check();
+    if (document.visibilityState === "visible") start();
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [isLoggedIn]);
+
   const handleLogout = () => {
     removeToken();
     setIsLoggedIn(false);
     setCurrentUser({});
     setJustRegistered(false);
     setIsSurveyOpen(false);
+    setUnreadMessages(0);
   };
 
   /* Created one after another rather than with Promise.all: the
@@ -196,6 +245,7 @@ function App() {
               onLogout={handleLogout}
               onProfileClick={() => setActiveModal("profile")}
               isAdmin={Boolean(currentUser.isAdmin)}
+              unreadMessages={unreadMessages}
             />
 
             <Routes>
@@ -252,6 +302,17 @@ function App() {
                 <Route index element={<WellnessBrowse />} />
               </Route>
 
+              <Route
+                path="/messages"
+                element={
+                  <ProtectedRoute
+                    isLoggedIn={isLoggedIn}
+                    isAuthChecking={isAuthChecking}
+                  >
+                    <Messages onRead={() => setUnreadMessages(0)} />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/habits"
                 element={

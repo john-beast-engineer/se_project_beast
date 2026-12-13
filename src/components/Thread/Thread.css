@@ -1,0 +1,113 @@
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.thread__scroll {
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.thread__empty {
+  margin: 0;
+  padding: 24px 8px;
+  text-align: center;
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  color: var(--color-text-dim);
+}
+
+.thread__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.thread__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  max-width: 78%;
+}
+
+.thread__item_mine {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.thread__bubble {
+  padding: 9px 13px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  font-size: var(--font-size-small);
+  line-height: 1.5;
+  color: var(--color-text);
+  /* Long words and pasted links must wrap rather than widen the
+     bubble past the column. */
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.thread__item_mine .thread__bubble {
+  background: var(--color-accent-fill);
+  border-color: var(--color-accent);
+}
+
+.thread__when {
+  font-size: var(--font-size-xsmall);
+  color: var(--color-text-dim);
+}
+
+.thread__compose {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+}
+
+.thread__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-small);
+  line-height: 1.45;
+  resize: none;
+}
+
+.thread__input:focus {
+  outline: none;
+  border-color: var(--color-accent);
+}
+
+.thread__send {
+  flex: 0 0 auto;
+  padding: 11px 18px;
+  background: var(--color-accent-fill);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.thread__send:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.thread__error {
+  margin: 0;
+  font-size: var(--font-size-small);
+  color: var(--color-danger);
+}

@@ -11,6 +11,7 @@ function Header({
   onLogout,
   onProfileClick,
   isAdmin,
+  unreadMessages = 0,
 }) {
   const currentUser = useContext(CurrentUserContext);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -69,7 +70,7 @@ function Header({
               <button
                 type="button"
                 className="header__menu-btn"
-                aria-label="Menu"
+                aria-label={unreadMessages > 0 ? `Menu, ${unreadMessages} unread` : "Menu"}
                 aria-haspopup="menu"
                 aria-expanded={isMenuOpen}
                 onClick={() => setIsMenuOpen((open) => !open)}
@@ -79,6 +80,11 @@ function Header({
                   <span />
                   <span />
                 </span>
+                {/* A count hidden inside a closed menu is a count
+                    nobody sees, so the button carries a dot too. */}
+                {unreadMessages > 0 && (
+                  <span className="header__menu-dot" aria-hidden="true" />
+                )}
               </button>
 
               {isMenuOpen && (
@@ -91,6 +97,17 @@ function Header({
                   >
                     Profile
                   </button>
+                  <NavLink
+                    to="/messages"
+                    role="menuitem"
+                    className="header__menu-item"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Messages
+                    {unreadMessages > 0 && (
+                      <span className="header__badge">{unreadMessages}</span>
+                    )}
+                  </NavLink>
                   {isAdmin && (
                     <NavLink
                       to="/admin"

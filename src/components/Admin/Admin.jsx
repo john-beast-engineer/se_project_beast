@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import HabitIcon from "../HabitIcon/HabitIcon.jsx";
-import { getAdminClients } from "../../utils/storage.js";
+import Thread from "../Thread/Thread.jsx";
+import {
+  getAdminClients,
+  getClientThread,
+  sendToClient,
+} from "../../utils/storage.js";
 import {
   countedXp,
   getLevelByCategories,
@@ -22,6 +27,31 @@ function Admin({ currentUser }) {
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [openId, setOpenId] = useState(null);
+  /* Threads are fetched when a row is opened rather than with the
+     roster. Pulling every conversation up front would make the list
+     slow to load for the one thread the trainer actually wants. */
+  const [threads, setThreads] = useState({});
+
+  const openClient = (client) => {
+    const next = openId === client._id ? null : client._id;
+    setOpenId(next);
+    if (!next || threads[client._id]) return;
+    getClientThread(client._id)
+      .then((messages) =>
+        setThreads((current) => ({ ...current, [client._id]: messages })),
+      )
+      .catch(() =>
+        setThreads((current) => ({ ...current, [client._id]: [] })),
+      );
+  };
+
+  const reply = (clientId) => (body) =>
+    sendToClient(clientId, body).then((saved) =>
+      setThreads((current) => ({
+        ...current,
+        [clientId]: [...(current[clientId] ?? []), saved],
+      })),
+    );
 
   useEffect(() => {
     getAdminClients()
@@ -130,7 +160,7 @@ function Admin({ currentUser }) {
                 type="button"
                 className="admin-client__head"
                 aria-expanded={isOpen}
-                onClick={() => setOpenId(isOpen ? null : client._id)}
+                onClick={() => openClient(client)}
               >
                 <span className="admin-client__who">
                   <span className="admin-client__name">
@@ -168,6 +198,12 @@ function Admin({ currentUser }) {
                       ? `${required.length}/${required.length} on track`
                       : `${behind.length} behind`}
                 </span>
+
+                {client.unreadFromClient > 0 && (
+                  <span className="admin-client__unread">
+                    {client.unreadFromClient} new
+                  </span>
+                )}
 
                 <span className="admin-client__chevron" aria-hidden="true">
                   {isOpen ? "▲" : "▼"}
@@ -248,6 +284,20 @@ function Admin({ currentUser }) {
                       </ul>
                     </>
                   )}
+
+                  <div className="admin-client__thread">
+                    <h3 className="admin-client__thread-title">Messages</h3>
+                    {threads[client._id] === undefined ? (
+                      <p className="admin__note">Loading messages…</p>
+                    ) : (
+                      <Thread
+                        messages={threads[client._id]}
+                        mineAreFromAdmin
+                        onSend={reply(client._id)}
+                        emptyText={`Nothing from ${client.name} yet. You can start it.`}
+                      />
+                    )}
+                  </div>
                 </div>
               )}
             </li>

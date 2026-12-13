@@ -82,6 +82,39 @@ export function getWellnessCompletions() {
   }).then(checkResponse);
 }
 
+/* ---- Messages ---- */
+
+export function getMyThread() {
+  return fetch(`${BASE_URL}/messages`, { headers: authHeaders() }).then(checkResponse);
+}
+
+export function sendMessage(body) {
+  return fetch(`${BASE_URL}/messages`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ body }),
+  }).then(checkResponse);
+}
+
+/* Just the number. Polled, so it stays a count rather than the thread. */
+export function getUnreadCount() {
+  return fetch(`${BASE_URL}/messages/unread`, { headers: authHeaders() }).then(checkResponse);
+}
+
+export function getClientThread(clientId) {
+  return fetch(`${BASE_URL}/admin/clients/${clientId}/messages`, {
+    headers: authHeaders(),
+  }).then(checkResponse);
+}
+
+export function sendToClient(clientId, body) {
+  return fetch(`${BASE_URL}/admin/clients/${clientId}/messages`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ body }),
+  }).then(checkResponse);
+}
+
 /* ---- Admin ---- */
 
 /* The whole roster in one request. The server refuses this for anyone
