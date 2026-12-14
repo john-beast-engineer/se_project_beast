@@ -79,29 +79,31 @@ function BeastCard({ level, progress, heldBack, stats }) {
       )}
 
       <div className="beast-card__pillars">
+        {/* Each pillar lays its three cells straight into the grid on
+            the wrapper, so the labels, the bars and the counts line up
+            as columns down the card rather than each row sizing
+            itself. */}
         {progress.categories.map((c) => (
           <div className="beast-card__pillar" key={c.key}>
-            <div className="beast-card__pillar-head">
-              <span className="beast-card__pillar-label">
-                {c.label}
-                {c.optional && (
-                  <span className="beast-card__pillar-tag">optional</span>
-                )}
-              </span>
-              <span className="beast-card__pillar-count">
-                {c.isFull ? (
-                  <span className="beast-card__pillar-done">Done</span>
-                ) : (
-                  <>
-                    {Math.round(c.have).toLocaleString()}
-                    <span className="beast-card__pillar-of">
-                      /{c.need.toLocaleString()}
-                    </span>
-                  </>
-                )}
-              </span>
-            </div>
+            <span className="beast-card__pillar-label">
+              {c.label}
+              {c.optional && (
+                <span className="beast-card__pillar-tag">optional</span>
+              )}
+            </span>
             <Bar percent={c.percent} dim={c.optional && !c.isFull} />
+            <span className="beast-card__pillar-count">
+              {c.isFull ? (
+                <span className="beast-card__pillar-done">Done</span>
+              ) : (
+                <>
+                  {Math.round(c.have).toLocaleString()}
+                  <span className="beast-card__pillar-of">
+                    /{c.need.toLocaleString()}
+                  </span>
+                </>
+              )}
+            </span>
           </div>
         ))}
       </div>

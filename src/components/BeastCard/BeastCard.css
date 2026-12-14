@@ -5,6 +5,9 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  box-sizing: border-box;
+  max-width: 560px;
+  margin: 0 auto;
   padding: 18px 16px 15px;
   background: linear-gradient(180deg, #1f1f1f 0%, #141414 100%);
   border: 1px solid var(--color-border-strong);
@@ -114,26 +117,32 @@
    as the one over the career numbers: these are three groups that
    answer different questions, and without the lines they read as one
    long column of rows. */
+/* Label, bar, count as three aligned columns. The bars used to run
+   the full width under their labels, which on a wide screen left
+   three rules stretching the whole card with nothing to relate them
+   to each other. Indented into a column they read as one group and
+   their lengths are comparable at a glance. */
 .beast-card__pillars {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 12px;
   padding-top: 17px;
   border-top: 1px solid var(--color-border);
 }
 
-.beast-card__pillar-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 5px;
+/* The wrapper exists to key the map; its three children are the real
+   grid items, so the columns line up across all three rows. */
+.beast-card__pillar {
+  display: contents;
 }
 
 .beast-card__pillar-label {
   display: flex;
   align-items: baseline;
-  gap: 7px;
+  gap: 6px;
+  white-space: nowrap;
   color: var(--color-text-muted);
   font-size: 13px;
 }
@@ -144,6 +153,8 @@
 }
 
 .beast-card__pillar-count {
+  justify-self: end;
+  white-space: nowrap;
   font-size: 13px;
   font-weight: 600;
 }
