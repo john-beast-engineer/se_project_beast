@@ -117,25 +117,48 @@
    as the one over the career numbers: these are three groups that
    answer different questions, and without the lines they read as one
    long column of rows. */
-/* Label, bar, count as three aligned columns. The bars used to run
-   the full width under their labels, which on a wide screen left
-   three rules stretching the whole card with nothing to relate them
-   to each other. Indented into a column they read as one group and
-   their lengths are comparable at a glance. */
+/* Each pillar is a two-row grid: the count sits in the top row
+   directly over its bar, and the label shares the bottom row with the
+   bar so the words run level with it.
+
+   The bar column is half the card's width, against the climb bar's
+   full width. Equal lengths made the two read as the same kind of
+   measure; at half, the pillars are plainly the breakdown and the
+   climb is plainly the total. */
 .beast-card__pillars {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 12px;
-  row-gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
   padding-top: 17px;
   border-top: 1px solid var(--color-border);
 }
 
-/* The wrapper exists to key the map; its three children are the real
-   grid items, so the columns line up across all three rows. */
 .beast-card__pillar {
-  display: contents;
+  display: grid;
+  grid-template-columns: 1fr 50%;
+  column-gap: 12px;
+  row-gap: 4px;
+  align-items: center;
+}
+
+/* Placed explicitly, so the source order stays label then value then
+   bar — which is the order it should be read aloud in. */
+/* Pushed to the end of its column so the word sits against the bar
+   rather than stranded at the far edge with a gap between them. */
+.beast-card__pillar-label {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: end;
+}
+
+.beast-card__pillar-count {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.beast-card__pillar .beast-card__bar {
+  grid-column: 2;
+  grid-row: 2;
 }
 
 .beast-card__pillar-label {

@@ -91,7 +91,6 @@ function BeastCard({ level, progress, heldBack, stats }) {
                 <span className="beast-card__pillar-tag">optional</span>
               )}
             </span>
-            <Bar percent={c.percent} dim={c.optional && !c.isFull} />
             <span className="beast-card__pillar-count">
               {c.isFull ? (
                 <span className="beast-card__pillar-done">Done</span>
@@ -104,6 +103,7 @@ function BeastCard({ level, progress, heldBack, stats }) {
                 </>
               )}
             </span>
+            <Bar percent={c.percent} dim={c.optional && !c.isFull} />
           </div>
         ))}
       </div>
