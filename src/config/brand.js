@@ -38,6 +38,9 @@ export const BRAND = {
     {
       id: "wolverine",
       name: "Persistent Wolverine",
+      phase: "Stabilization",
+      beast: "Pound for pound the most stubborn animal in North America. A wolverine will drive a bear off a kill. It does not win on size. It wins by refusing to leave.",
+      asks: "Pouring the foundation. Planks, bird dogs, single-leg work: restoring balance, posture and control before you add load. For most people this phase feels too easy, and that is exactly why it gets skipped, and why their shoulder hurts six weeks later. Build the floor first.",
       threshold: 0,
       needs: { workouts: 0, wellness: 0 },
       image: wolverine,
@@ -45,6 +48,9 @@ export const BRAND = {
     {
       id: "wolf",
       name: "Resilient Wolf",
+      phase: "Strength endurance",
+      beast: "A wolf does not out-sprint what it hunts. It stays on the trail until the trail gives up. Resilience, not a single burst.",
+      asks: "Building the frame. Now that you move well, load and volume go on top: lunges, slow push-ups, assisted pull-ups, light swings. The work here is holding good form while you tire, which is the skill that keeps you training for years instead of weeks.",
       threshold: 610,
       needs: { workouts: 400, wellness: 140 },
       image: wolf,
@@ -52,6 +58,9 @@ export const BRAND = {
     {
       id: "rhino",
       name: "Relentless Rhino",
+      phase: "Maximal power",
+      beast: "Two tons that reaches thirty miles an hour. Nothing about a rhino is subtle. It is force arriving faster than you expected.",
+      asks: "Wiring the beast. Strength is nothing without speed, so this phase is about expressing force quickly: slams, jumps, explosive push-ups. Reps stay low, three to six, and every one is done with intent. You stop when the speed drops, not when you are tired.",
       threshold: 1220,
       needs: { workouts: 800, wellness: 280 },
       image: rhino,
@@ -59,6 +68,9 @@ export const BRAND = {
     {
       id: "elephant",
       name: "Apex Elephant",
+      phase: "Peak performance",
+      beast: "Full grown, nothing on earth hunts it. The elephant is not the fastest or the fiercest. It is simply beyond challenge, and it got there by lasting.",
+      asks: "The apex. Everything integrates: stability, strength, power and endurance in the same session. You are not exercising at this point, you are performing, and the test is not the gym. It is the race, the mat, the hike, the Saturday with your kids.",
       threshold: 1830,
       needs: { workouts: 1200, wellness: 420 },
       image: elephant,

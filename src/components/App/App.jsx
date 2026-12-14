@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { Routes, Route, Navigate, useNavigate } from "react-router-dom";
 import Header from "../Header/Header.jsx";
 import Browse from "../Browse/Browse.jsx";
@@ -31,6 +31,10 @@ import ProtectedRoute from "../ProtectedRoute/ProtectedRoute.jsx";
 import { register, login, checkToken } from "../../utils/auth.js";
 import { setToken, getToken, removeToken } from "../../utils/token.js";
 import "./App.css";
+
+const Sandbox = import.meta.env.DEV
+  ? lazy(() => import("../../sandbox/Sandbox.jsx"))
+  : null;
 
 function App() {
   const navigate = useNavigate();
@@ -219,6 +223,25 @@ function App() {
       handleLogout();
     });
 
+  /* Ahead of the auth gate on purpose. The splash screen sits above
+     the router, so a logged-out visit to /sandbox never reached a
+     route at all — and needing an account to look at a bench you are
+     building is friction with no upside. Dev only either way. */
+  if (Sandbox && window.location.hash.startsWith("#/sandbox")) {
+    /* Wears the app's own .page class. Without it the bench renders
+       on white in a serif fallback, because that class is where the
+       background, the type and the colour actually live — and an
+       experiment judged against the wrong background tells you
+       nothing useful. */
+    return (
+      <div className="page">
+        <Suspense fallback={null}>
+          <Sandbox />
+        </Suspense>
+      </div>
+    );
+  }
+
   return (
     <CurrentUserContext.Provider value={currentUser}>
       <DraftWorkoutProvider>
@@ -258,7 +281,6 @@ function App() {
               {currentUser.isAdmin && (
                 <Route path="/admin" element={<Admin currentUser={currentUser} />} />
               )}
-
               <Route path="/workout" element={<WorkoutSection />}>
                 <Route
                   index

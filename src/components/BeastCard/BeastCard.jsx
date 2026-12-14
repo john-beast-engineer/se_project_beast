@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { BRAND } from "../../config/brand.js";
+import BeastInfo from "../BeastInfo/BeastInfo.jsx";
 import "./BeastCard.css";
 
 /* The character sheet: who you are, one bar for the climb, a thin bar
@@ -25,6 +27,7 @@ function Bar({ percent, size = "sm", dim = false }) {
 }
 
 function BeastCard({ level, progress, heldBack, stats }) {
+  const [isInfoOpen, setIsInfoOpen] = useState(false);
   const tierNumber = BRAND.tiers.findIndex((t) => t.id === level.id) + 1;
   const toGo = Math.round(progress.shortfall);
 
@@ -38,7 +41,26 @@ function BeastCard({ level, progress, heldBack, stats }) {
             Level {tierNumber} of {BRAND.tiers.length}
           </p>
         </div>
+        {/* Sits with the name rather than floating in a corner: it
+            answers a question about the beast, so it belongs beside
+            the beast. */}
+        <button
+          className="beast-card__info"
+          type="button"
+          onClick={() => setIsInfoOpen(true)}
+          aria-label={`What ${level.name} means`}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="9.2" />
+            <path d="M4.6 12c1.9-2.6 4.4-3.9 7.4-3.9s5.5 1.3 7.4 3.9c-1.9 2.6-4.4 3.9-7.4 3.9S6.5 14.6 4.6 12Z" />
+            <circle cx="12" cy="12" r="1.9" />
+          </svg>
+        </button>
       </header>
+
+      {isInfoOpen && (
+        <BeastInfo levelId={level.id} onClose={() => setIsInfoOpen(false)} />
+      )}
 
       {/* The climb. Full-width and twice the weight of anything under
           it, because it is the one number people came to see. */}
