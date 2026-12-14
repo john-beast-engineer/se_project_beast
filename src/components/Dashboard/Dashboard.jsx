@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { NavLink, Link } from "react-router-dom";
-import XpBar from "../XpBar/XpBar.jsx";
 import RatioChart from "../RatioChart/RatioChart.jsx";
 import CompletionModal from "../CompletionModal/CompletionModal.jsx";
 import HabitRatio from "../HabitRatio/HabitRatio.jsx";
@@ -18,7 +17,6 @@ import {
   categoryXp,
   getCategoryProgress,
   formatDuration,
-  XP_PER_WORKOUT,
 } from "../../utils/xp.js";
 import { recordTierAndDetectPromotion } from "../../utils/levelUp.js";
 import { TOUR_SEEN_KEY } from "../../utils/localData.js";
@@ -27,6 +25,8 @@ import { weekStartKey } from "../../utils/dates.js";
 import { getGrantedLevel, getHeldBack } from "../../utils/tierGate.js";
 import { formatShortDate } from "../../utils/dates.js";
 import { BRAND } from "../../config/brand.js";
+import BeastCard from "../BeastCard/BeastCard.jsx";
+import { cardStats } from "../../utils/stats.js";
 import "./Dashboard.css";
 
 
@@ -130,6 +130,7 @@ function Dashboard({ isLoggedIn }) {
     habits,
     habitCheckins,
   });
+  const stats = cardStats({ workoutCompletions, wellnessCompletions, habitCheckins });
 
   /* Removes the record of a run, not the workout itself. The workout
      lives in Saved and is untouched. */
@@ -142,14 +143,9 @@ function Dashboard({ isLoggedIn }) {
     {
       target: "beast",
       title: "This is you",
-      body: `${progress.level.name}, the first of four. Every workout, wellness session and habit you log moves you up.`,
-    },
-    {
-      target: "xp",
-      title: "Your climb",
       body: progress.next
-        ? `Workouts and wellness have minimums you have to meet. Habits are optional and count toward the rest, so keeping them gets you to ${progress.next.name} sooner.`
-        : "You're at the top tier. Every bar stays full.",
+        ? `${progress.level.name}, the first of four. The top bar is your climb to ${progress.next.name}. The three under it show where it has to come from: workouts and wellness carry minimums, habits are optional and count toward the rest.`
+        : `${progress.level.name}. You're at the top tier, so every bar stays full.`,
     },
     {
       target: "pillars",
@@ -180,26 +176,12 @@ function Dashboard({ isLoggedIn }) {
 
   return (
     <main className="dashboard">
-      <section className="dashboard__beast" data-tour="beast">
-        <img
-          src={grantedLevel.image}
-          alt={grantedLevel.name}
-          className="dashboard__beast-art"
-        />
-        <h2 className="dashboard__beast-name">{grantedLevel.name}</h2>
-        {heldBack ? (
-          <p className="dashboard__held">
-            You have the {BRAND.pointsLabel} for {heldBack.name}. It unlocks
-            when every habit you marked required is on track.
-          </p>
-        ) : progress.next ? (
-          <p className="dashboard__beast-next">
-            {Math.round(progress.total).toLocaleString()} of{" "}
-            {progress.threshold.toLocaleString()} {BRAND.pointsLabel} toward{" "}
-            {progress.next.name}
-          </p>
-        ) : null}
-      </section>
+      <BeastCard
+        level={grantedLevel}
+        progress={progress}
+        heldBack={heldBack}
+        stats={stats}
+      />
 
       {checkInDue && (
         <Link className="dashboard__checkin" to="/check-in">
@@ -212,44 +194,6 @@ function Dashboard({ isLoggedIn }) {
           </span>
         </Link>
       )}
-
-      {/* One bar per pillar. A single bar would read as "nearly there"
-          to somebody who has maxed two and not started the third,
-          which is the one state this needs to make obvious. */}
-      <div className="dashboard__pillars-progress" data-tour="xp">
-        {/* Says what is left and that habits are not the only way to
-            find it, so nobody reads the optional bar as a toll. */}
-        {progress.next && progress.shortfall > 0 && (
-          <p className="dashboard__pillars-total">
-            {Math.round(progress.shortfall)} {BRAND.pointsLabel} to go. Habits
-            count toward it, or{" "}
-            {Math.ceil(progress.shortfall / XP_PER_WORKOUT)} more workout
-            {Math.ceil(progress.shortfall / XP_PER_WORKOUT) === 1 ? "" : "s"}.
-          </p>
-        )}
-
-        {progress.categories.map((c) => (
-          <div
-            key={c.key}
-            className={`dashboard__pillar ${c.isFull ? "dashboard__pillar_full" : ""}`}
-          >
-            <div className="dashboard__pillar-head">
-              <span className="dashboard__pillar-label">
-                {c.label}
-                {c.optional && (
-                  <span className="dashboard__pillar-optional">optional</span>
-                )}
-              </span>
-              <span className="dashboard__pillar-count">
-                {c.isFull
-                  ? "Done"
-                  : `${Math.round(c.have)} / ${c.need} ${BRAND.pointsLabel}`}
-              </span>
-            </div>
-            <XpBar current={c.current} max={c.max} showLabel={false} />
-          </div>
-        ))}
-      </div>
 
       <nav className="dashboard__tiles" data-tour="pillars">
         <NavLink

@@ -1,0 +1,234 @@
+/* A character sheet, not a panel. The doubled edge — a light hairline
+   inside a dark one — is what separates a card you are meant to look
+   at from the surfaces around it that merely hold content. */
+.beast-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 18px 16px 15px;
+  background: linear-gradient(180deg, #1f1f1f 0%, #141414 100%);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+/* ---- identity ---- */
+
+.beast-card__id {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.beast-card__art {
+  flex-shrink: 0;
+  width: 78px;
+  height: 78px;
+  object-fit: cover;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  box-shadow: 0 0 14px var(--color-accent-glow);
+}
+
+.beast-card__name-plate {
+  min-width: 0;
+}
+
+.beast-card__name {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+}
+
+.beast-card__level {
+  margin: 6px 0 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+/* ---- the climb ---- */
+
+.beast-card__climb-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+}
+
+.beast-card__climb-label {
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Tabular figures so the count does not jitter sideways as it ticks
+   up, and so these line up with the pillar counts below. */
+.beast-card__climb-count,
+.beast-card__pillar-count {
+  flex-shrink: 0;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.beast-card__climb-count {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.beast-card__climb-of,
+.beast-card__pillar-of {
+  color: var(--color-text-dim);
+  font-weight: 500;
+}
+
+.beast-card__to-go,
+.beast-card__held,
+.beast-card__maxed {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.beast-card__to-go {
+  color: var(--color-text-muted);
+}
+
+.beast-card__held {
+  color: var(--color-accent-soft);
+}
+
+.beast-card__maxed {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* ---- pillars ---- */
+
+/* Ruled off from the climb above it. The rule is doing the same job
+   as the one over the career numbers: these are three groups that
+   answer different questions, and without the lines they read as one
+   long column of rows. */
+.beast-card__pillars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 17px;
+  border-top: 1px solid var(--color-border);
+}
+
+.beast-card__pillar-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+}
+
+.beast-card__pillar-label {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.beast-card__pillar-tag {
+  color: var(--color-text-dim);
+  font-size: 11px;
+}
+
+.beast-card__pillar-count {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.beast-card__pillar-done {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* ---- bars ---- */
+
+.beast-card__bar {
+  overflow: hidden;
+  background: #000000;
+  border-radius: 999px;
+}
+
+/* Two weights, far enough apart to be a hierarchy rather than a
+   rounding difference: the climb reads first, the pillars explain it. */
+.beast-card__bar_lg {
+  height: 12px;
+}
+
+.beast-card__bar_sm {
+  height: 5px;
+}
+
+.beast-card__bar-fill {
+  height: 100%;
+  background: var(--color-accent-fill);
+  border-radius: inherit;
+  transition: width 0.45s ease;
+}
+
+/* A couple of percent on a 5px pill rounds to a dot that reads as a
+   speck of dust rather than as progress. A floor of 6px makes the
+   first habit kept look like the start of something. */
+.beast-card__bar-fill:not([style*="width: 0%"]) {
+  min-width: 6px;
+}
+
+.beast-card__bar_lg .beast-card__bar-fill {
+  background: linear-gradient(
+    90deg,
+    var(--color-accent-fill) 0%,
+    var(--color-accent) 100%
+  );
+}
+
+/* Optional and unfinished: present, but not asking to be dealt with. */
+.beast-card__bar_dim .beast-card__bar-fill {
+  background: var(--color-border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beast-card__bar-fill {
+    transition: none;
+  }
+}
+
+/* ---- career numbers ---- */
+
+.beast-card__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.beast-card__stat {
+  text-align: center;
+}
+
+.beast-card__stat dt {
+  color: var(--color-text-dim);
+  font-size: 11px;
+}
+
+.beast-card__stat dd {
+  margin: 3px 0 0;
+  color: var(--color-text);
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
