@@ -88,3 +88,38 @@
     display: none;
   }
 }
+
+/* Toggle and delete share a row so the card keeps one action area
+   rather than a control floating in each corner. */
+.workout-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.workout-card__program {
+  padding: 5px 10px;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.workout-card__program:hover {
+  border-color: var(--color-text-dim);
+  color: var(--color-text);
+}
+
+.workout-card__program_on {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.workout-card__actions .workout-card__delete {
+  margin-left: auto;
+}

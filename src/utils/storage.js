@@ -21,11 +21,11 @@ export function getWorkouts() {
   }).then(checkResponse);
 }
 
-export function createWorkout({ name, exercises }) {
+export function createWorkout({ name, exercises, inProgram = false }) {
   return fetch(`${BASE_URL}/workouts`, {
     method: "POST",
     headers: authHeaders(),
-    body: JSON.stringify({ name, exercises }),
+    body: JSON.stringify({ name, exercises, inProgram }),
   }).then(checkResponse);
 }
 

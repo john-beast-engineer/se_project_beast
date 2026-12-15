@@ -53,6 +53,19 @@ function Workouts({ setWorkoutBeingEdited }) {
       .catch(console.error);
   };
 
+  /* The program is a flag on a saved workout, not a separate list, so
+     adding and removing is one field changing. A workout taken out of
+     the program stays exactly where it was in Saved. */
+  const handleToggleProgram = (workout) => {
+    updateWorkout(workout._id, { inProgram: !workout.inProgram })
+      .then((updated) => {
+        setWorkouts((current) =>
+          current.map((w) => (w._id === updated._id ? updated : w)),
+        );
+      })
+      .catch(console.error);
+  };
+
   const handleRemoveExercise = (exerciseId) => {
     const updateExercises = selectedWorkout.exercises.filter(
       (ex) => ex.id !== exerciseId,
@@ -88,29 +101,75 @@ function Workouts({ setWorkoutBeingEdited }) {
       .catch(console.error);
   };
 
+  const programWorkouts = workouts.filter((w) => w.inProgram);
+
   return (
     <main className="workouts">
       <h2>Your Workouts</h2>
 
-      {workouts.length === 0 ? (
-        <div className="workouts__empty">
-          <p>You have not selected any workouts yet.</p>
-          <Link to="/workout/browse" className="workouts__empty-link">
-            Build your first →
+      {/* The program comes first because it answers "what am I doing
+          this week", which is the question people open this tab with.
+          Saved is the library underneath it. A workout in the program
+          appears in both: the program is a selection over the library,
+          not a move out of it. */}
+      <section className="workouts__section">
+        <div className="workouts__section-head">
+          <h3 className="workouts__section-title">Workout program</h3>
+          {programWorkouts.length > 0 && (
+            <span className="workouts__section-count">
+              {programWorkouts.length}
+            </span>
+          )}
+        </div>
+
+        {programWorkouts.length === 0 ? (
+          <p className="workouts__hint">
+            Nothing in your program yet. Add one from your saved workouts
+            below, or build a new one straight into it.
+          </p>
+        ) : (
+          <ul className="workouts__list">
+            {programWorkouts.map((workout) => (
+              <WorkoutCard
+                key={workout._id}
+                workout={workout}
+                onCardClick={handleCardClick}
+                onToggleProgram={handleToggleProgram}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="workouts__section">
+        <div className="workouts__section-head">
+          <h3 className="workouts__section-title">Saved workouts</h3>
+          <Link to="/workout/browse" className="workouts__build">
+            Build one
           </Link>
         </div>
-      ) : (
-        <ul className="workouts__list">
-          {workouts.map((workout) => (
-            <WorkoutCard
-              key={workout._id}
-              workout={workout}
-              onCardClick={handleCardClick}
-              onDelete={handleDeleteWorkout}
-            />
-          ))}
-        </ul>
-      )}
+
+        {workouts.length === 0 ? (
+          <div className="workouts__empty">
+            <p>You have not selected any workouts yet.</p>
+            <Link to="/workout/browse" className="workouts__empty-link">
+              Build your first &rarr;
+            </Link>
+          </div>
+        ) : (
+          <ul className="workouts__list">
+            {workouts.map((workout) => (
+              <WorkoutCard
+                key={workout._id}
+                workout={workout}
+                onCardClick={handleCardClick}
+                onDelete={handleDeleteWorkout}
+                onToggleProgram={handleToggleProgram}
+              />
+            ))}
+          </ul>
+        )}
+      </section>
 
       {selectedWorkout && (
         <WorkoutModal

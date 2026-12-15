@@ -57,18 +57,25 @@ export function DraftWorkoutProvider({ children }) {
 
   /* Resolves once the server has it, so the caller can navigate only
      after the save actually landed. */
-  const saveDraft = useCallback(() => {
-    if (!draft) return Promise.resolve(null);
+  const saveDraft = useCallback(
+    ({ inProgram = false } = {}) => {
+      if (!draft) return Promise.resolve(null);
 
-    const request = draft._id
-      ? updateWorkout(draft._id, { exercises: draft.exercises })
-      : createWorkout(draft);
+      /* inProgram only applies to a new workout. An existing one
+         already has its own flag, and the toggle on its card is where
+         that gets changed — editing exercises should not quietly move
+         it in or out of the program. */
+      const request = draft._id
+        ? updateWorkout(draft._id, { exercises: draft.exercises })
+        : createWorkout({ ...draft, inProgram });
 
-    return request.then((saved) => {
-      setDraft(null);
-      return saved;
-    });
-  }, [draft]);
+      return request.then((saved) => {
+        setDraft(null);
+        return saved;
+      });
+    },
+    [draft],
+  );
 
   return (
     <DraftWorkoutContext.Provider

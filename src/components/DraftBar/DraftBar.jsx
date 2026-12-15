@@ -10,12 +10,14 @@ function DraftBar({ onSaved }) {
     useDraftWorkout();
   const [isOpen, setIsOpen] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const [addToProgram, setAddToProgram] = useState(false);
+  const isNew = !draft?._id;
 
   if (!isBuildMode) return null;
 
   const handleSave = () => {
     setIsSaving(true);
-    saveDraft()
+    saveDraft({ inProgram: isNew && addToProgram })
       .then((saved) => {
         setIsSaving(false);
         setIsOpen(false);
@@ -60,12 +62,30 @@ function DraftBar({ onSaved }) {
           onClick={handleSave}
           disabled={isSaving || draft.exercises.length === 0}
         >
-          {isSaving ? "Saving…" : draft._id ? "Save changes" : "Save workout"}
+          {isSaving
+            ? "Saving…"
+            : draft._id
+              ? "Save changes"
+              : addToProgram
+                ? "Save to program"
+                : "Save workout"}
         </button>
       </div>
 
       {isOpen && (
         <div className="draft-bar__details">
+          {/* Only on a new workout. The button label changes with it,
+              so the choice is still visible once this panel is shut. */}
+          {isNew && (
+            <label className="draft-bar__program">
+              <input
+                type="checkbox"
+                checked={addToProgram}
+                onChange={(e) => setAddToProgram(e.target.checked)}
+              />
+              <span>Add to my program</span>
+            </label>
+          )}
           {draft.exercises.length === 0 ? (
             <p className="draft-bar__empty">
               Nothing added yet. Star or tap an exercise to add it.
